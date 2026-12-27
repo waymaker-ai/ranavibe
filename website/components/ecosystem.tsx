@@ -88,7 +88,7 @@ export function Ecosystem() {
             className="inline-flex items-center space-x-2 px-4 py-1.5 mb-6 rounded-full border border-border bg-background"
           >
             <Layers className="h-4 w-4 text-gradient-from" />
-            <span className="text-sm font-medium">CoFounder 3.1 Ecosystem</span>
+            <span className="text-sm font-medium">CoFounder ecosystem</span>
           </motion.div>
 
           <motion.h2
@@ -107,7 +107,7 @@ export function Ecosystem() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-lg text-foreground-secondary max-w-2xl mx-auto"
           >
-            35 packages organized in 5 layers — use what you need, from a single guard import to the full enterprise stack
+            Choose the packages that fit your app, starting with a single guard.
           </motion.p>
         </div>
 
@@ -137,8 +137,8 @@ export function Ecosystem() {
                     key={pkg.name}
                     className="p-3 rounded-lg border border-border bg-background hover:border-foreground/20 transition-colors"
                   >
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono text-sm font-semibold">{pkg.name}</span>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="font-mono text-sm font-semibold [overflow-wrap:anywhere]">{pkg.name}</span>
                       {pkg.isNew && (
                         <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-gradient-to-r from-gradient-from to-gradient-to text-white">
                           NEW

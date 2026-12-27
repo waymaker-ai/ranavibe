@@ -8,7 +8,7 @@
     --background: 0 0% 100%;
     --background-secondary: 0 0% 98%;
     --foreground: 0 0% 0%;
-    --foreground-secondary: 0 0% 45%;
+    --foreground-secondary: 0 0% 36%;
     --border: 0 0% 90%;
     --accent: 0 0% 0%;
     --accent-foreground: 0 0% 100%;
@@ -42,6 +42,20 @@
     font-feature-settings: 'rlig' 1, 'calt' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  :is(a, button, textarea, summary, [tabindex="0"]):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    scroll-margin-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* Custom scrollbar - Vercel style */

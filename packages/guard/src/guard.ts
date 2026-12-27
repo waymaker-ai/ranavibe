@@ -8,7 +8,7 @@ import type {
   InjectionFinding,
   ToxicityFinding,
 } from './types.js';
-import { detectPII, redactPII } from './detectors/pii.js';
+import { redactPII } from './detectors/pii.js';
 import { detectInjection } from './detectors/injection.js';
 import { detectToxicity } from './detectors/toxicity.js';
 import { BudgetEnforcer } from './enforcers/budget.js';
@@ -18,6 +18,19 @@ import { reportCheck, reportSummary } from './reporters/console.js';
 import { JsonReporter } from './reporters/json.js';
 import { WebhookReporter } from './reporters/webhook.js';
 import { wrapClient } from './proxy.js';
+
+// Only string values may be replaced. A match in a key or number could
+// collapse distinct fields or produce invalid JSON, so fail closed instead.
+function canRedactJson(text: string, redacted: string): boolean {
+  try {
+    const masked = JSON.parse(text, (_key, value) =>
+      typeof value === 'string' ? redactPII(value).redacted : value
+    );
+    return JSON.stringify(masked) === redacted;
+  } catch {
+    return false;
+  }
+}
 
 interface InternalState {
   totalChecks: number;
@@ -77,7 +90,7 @@ export function createGuard(options: GuardOptions = {}): Guard {
 
   function check(
     text: string,
-    checkOpts?: { model?: string; direction?: 'input' | 'output' }
+    checkOpts?: { model?: string; direction?: 'input' | 'output'; parsedJson?: boolean }
   ): CheckResult {
     state.totalChecks++;
     state.lastCheckAt = Date.now();
@@ -91,8 +104,8 @@ export function createGuard(options: GuardOptions = {}): Guard {
     let toxicityFindings: ToxicityFinding[] = [];
     let redacted: string | undefined;
 
-    // Rate limit check
-    if (rateLimiter) {
+    // Checking a provider response must not spend another request slot.
+    if (rateLimiter && checkOpts?.direction !== 'output') {
       const rlResult = rateLimiter.check();
       if (!rlResult.allowed) {
         state.rateLimitHits++;
@@ -130,9 +143,13 @@ export function createGuard(options: GuardOptions = {}): Guard {
           state.piiByType[f.type] = (state.piiByType[f.type] || 0) + 1;
         }
 
-        if (opts.pii === 'block') {
+        const unsafeJson = opts.pii === 'redact' && checkOpts?.parsedJson &&
+          !canRedactJson(text, piiResult.redacted);
+        if (opts.pii === 'block' || unsafeJson) {
           blocked = true;
-          reason = `PII detected: ${piiFindings.map((f) => f.type).join(', ')}`;
+          reason = unsafeJson
+            ? 'Cannot redact PII without changing the request structure'
+            : `PII detected: ${piiFindings.map((f) => f.type).join(', ')}`;
           violations.push({ rule: 'pii', type: 'detected', severity: 'high', message: reason, action: 'block' });
         } else if (opts.pii === 'redact') {
           redacted = piiResult.redacted;
@@ -239,13 +256,17 @@ export function createGuard(options: GuardOptions = {}): Guard {
   function middleware() {
     return (req: any, res: any, next: () => void) => {
       if (req.method === 'POST' && req.body) {
-        const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-        const result = check(body, { direction: 'input' });
+        const parsedJson = typeof req.body !== 'string';
+        const body = parsedJson ? JSON.stringify(req.body) : req.body;
+        const result = check(body, { direction: 'input', parsedJson });
         if (result.blocked) {
           res.statusCode = 403;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({ error: 'Blocked by CoFounder Guard', reason: result.reason, violations: result.violations }));
           return;
+        }
+        if (result.redacted !== undefined) {
+          req.body = parsedJson ? JSON.parse(result.redacted) : result.redacted;
         }
       }
       next();

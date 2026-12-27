@@ -19,10 +19,10 @@ export function CTASection() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-gradient-from to-gradient-to opacity-5" />
 
           <h2 className="text-3xl md:text-5xl font-bold mb-6 text-balance">
-            Ready to build your AI agent?
+            Ready to test your own workflow?
           </h2>
           <p className="text-lg text-foreground-secondary mb-8 max-w-2xl mx-auto text-balance">
-            Start building production-ready AI agents in minutes with our comprehensive training and documentation. Need expert help? Waymaker offers implementation services.
+            Start with a fictional customer request. Then use the local example to check a prompt and reply before connecting an AI model.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

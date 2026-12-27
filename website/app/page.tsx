@@ -18,11 +18,11 @@ export default function HomePage() {
         ]
       }).replace(/</g, '\\u003c') }} />
       <Hero />
-      <CodeComparison />
       <HowItWorks />
       <Packages />
       <Features />
       <Ecosystem />
+      <CodeComparison />
       <CTASection />
     </>
   );

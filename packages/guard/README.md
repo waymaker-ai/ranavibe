@@ -9,7 +9,7 @@ const guard = createGuard({ pii: 'redact', injection: 'block' });
 const result = guard.check('My email is alice@example.com');
 
 console.log(result.safe);      // true (PII was redacted, not blocked)
-console.log(result.redacted);  // "My email is [EMAIL]"
+console.log(result.redacted);  // "My email is [REDACTED_EMAIL]"
 ```
 
 ## Why @waymakerai/aicofounder-guard?
@@ -23,6 +23,8 @@ console.log(result.redacted);  // "My email is [EMAIL]"
 - Express/Fastify/Connect **middleware** included.
 
 ## Installation
+
+For the 1.0.1-rc.1 preview, use the [tested package and local example](https://cofounder.cx/docs/quick-start). The registry commands below install the published version, which may differ from the preview.
 
 ```bash
 npm install @waymakerai/aicofounder-guard
@@ -151,7 +153,7 @@ const result = guard.check('Call me at 555-0123', {
 
 ### `wrap(client): WrappedClient`
 
-Wraps an Anthropic, OpenAI, or Google client. Every `create()` / `generate()` call is automatically guarded -- input is checked before sending, output is checked after receiving, and cost is tracked from the response.
+The preview checks supported text fields on wrapped calls. An input block stops the request. An output block withholds the reply. Test your exact client and response shape before relying on these checks. Streaming chunks, files, tool calls and provider-specific fields require separate controls. To handle other formats, check each text value explicitly and use the redacted result only after checking for a block.
 
 ```typescript
 import Anthropic from '@anthropic-ai/sdk';
@@ -169,7 +171,7 @@ const response = await client.messages.create({
 });
 ```
 
-Works the same way with OpenAI and Google clients:
+For a text-only chat request with the OpenAI client, use the same wrapper.
 
 ```typescript
 import OpenAI from 'openai';
@@ -182,7 +184,7 @@ await openai.chat.completions.create({ model: 'gpt-4o', messages: [...] });
 
 Returns Connect-style middleware for Express, Fastify, or any framework that supports `(req, res, next)`.
 
-All `POST` requests are checked. If the body violates a guard rule, a `403` response is returned with the violation details.
+Run this middleware after the body parser. It checks POST bodies. In the preview, redact mode updates the text or parsed JSON passed to the next handler. A policy block or a match that cannot be masked without changing JSON keys or types returns HTTP 403. Handle other HTTP methods, file uploads and streaming separately.
 
 ```typescript
 import express from 'express';
@@ -197,20 +199,6 @@ app.use(guard.middleware());
 app.post('/chat', (req, res) => {
   // If we get here, the request body passed all guards
   res.json({ reply: 'Hello!' });
-});
-```
-
-**Fastify:**
-
-```typescript
-import Fastify from 'fastify';
-import { createGuard } from '@waymakerai/aicofounder-guard';
-
-const guard = createGuard({ injection: 'block' });
-const fastify = Fastify();
-
-fastify.addHook('preHandler', (req, reply, done) => {
-  guard.middleware()(req.raw, reply.raw, done);
 });
 ```
 
