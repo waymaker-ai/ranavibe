@@ -155,6 +155,55 @@ describe('guard (one-shot)', () => {
 });
 
 describe('middleware', () => {
+  it('passes a redacted text body to the next handler', () => {
+    const g = createGuard({ pii: 'redact' });
+    const req = { method: 'POST', body: 'Contact demo@example.org' };
+    let forwarded = '';
+    g.middleware()(req, {}, () => { forwarded = req.body; });
+    expect(forwarded).toBe('Contact [REDACTED_EMAIL]');
+    expect(g.report().totalChecks).toBe(1);
+  });
+
+  it('redacts nested JSON strings without changing the message structure', () => {
+    const g = createGuard({ pii: 'redact' });
+    const body = { messages: [{ text: '2025550100@example.org' }, { text: 'OK' }], count: 2, draft: true, extra: null };
+    const req = { method: 'POST', body };
+    let forwarded: unknown;
+    g.middleware()(req, {}, () => { forwarded = req.body; });
+    expect(forwarded).toEqual({ ...body, messages: [{ text: '[REDACTED_EMAIL]' }, { text: 'OK' }] });
+    expect(body.messages[0].text).toBe('2025550100@example.org');
+  });
+
+  it('blocks sensitive keys and numbers instead of renaming fields or changing types', () => {
+    for (const body of [{ 'demo@example.org': 'value' }, { phone: 2025550100 }]) {
+      const g = createGuard({ pii: 'redact' });
+      let forwarded = false;
+      let response = '';
+      const res = { statusCode: 200, setHeader: () => {}, end: (text: string) => { response = text; } };
+      g.middleware()({ method: 'POST', body }, res, () => { forwarded = true; });
+      expect(forwarded).toBe(false);
+      expect(res.statusCode).toBe(403);
+      expect(response).not.toContain('demo@example.org');
+      expect(response).not.toContain('2025550100');
+      expect(g.report().blocked).toBe(1);
+      expect(g.report().warned).toBe(0);
+    }
+  });
+
+  it('leaves the body intact in detect mode and stops it in block mode', () => {
+    const body = { email: 'demo@example.org' };
+    const req = { method: 'POST', body };
+    const res = { statusCode: 200, setHeader: () => {}, end: () => {} };
+    let calls = 0;
+    createGuard({ pii: 'detect' }).middleware()(req, res, () => { calls++; });
+    expect(req.body).toBe(body);
+    expect(req.body.email).toBe('demo@example.org');
+    expect(calls).toBe(1);
+    createGuard({ pii: 'block' }).middleware()(req, res, () => { calls++; });
+    expect(calls).toBe(1);
+    expect(res.statusCode).toBe(403);
+  });
+
   it('should return a middleware function', () => {
     const g = createGuard();
     const mw = g.middleware();

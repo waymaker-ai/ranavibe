@@ -1,129 +1,28 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { Terminal, Code2, Rocket, CheckCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 const steps = [
-  {
-    icon: Terminal,
-    step: '01',
-    title: 'Install',
-    description: 'One command to get started. No complex setup.',
-    code: 'npx create-aicofounder-app my-ai-app',
-    duration: '30 seconds',
-  },
-  {
-    icon: Code2,
-    step: '02',
-    title: 'Build',
-    description: 'Write clean, simple AI code with full TypeScript support.',
-    code: `const cofounder = createCoFounder();
-const response = await cofounder.chat('Hello!');`,
-    duration: '2 minutes',
-  },
-  {
-    icon: CheckCircle,
-    step: '03',
-    title: 'Test',
-    description: 'Built-in testing framework for AI applications.',
-    code: `aiTest('works', async () => {
-  await expect(response).toSemanticMatch('greeting');
-});`,
-    duration: '1 minute',
-  },
-  {
-    icon: Rocket,
-    step: '04',
-    title: 'Deploy',
-    description: 'One-click deploy to Vercel, AWS, or any platform.',
-    code: 'vercel deploy',
-    duration: '30 seconds',
-  },
+  { title: 'Mask contact details', body: 'Choose the customer email in the playground. Check that the address and phone number disappear while the request stays readable.', link: '/playground', action: 'Try the sample' },
+  { title: 'Flag an unexpected instruction', body: 'Choose Both risks. The email is hidden, but the request to share a customer list remains. Stop here and ask a person to review it.', link: '/playground', action: 'Compare the results' },
+  { title: 'Check the reply too', body: 'Run a local example where the reply adds the email back. Test both directions before connecting Guard to a real workflow.', link: '/docs/quick-start', action: 'Run the local test' },
 ];
 
 export function HowItWorks() {
   return (
-    <section className="py-20 md:py-32 border-t border-border">
-      <div className="container-wide">
-        <div className="text-center mb-16">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-3xl md:text-5xl font-bold mb-4"
-          >
-            Zero to Production in{' '}
-            <span className="gradient-text">5 Minutes</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-lg text-foreground-secondary max-w-2xl mx-auto"
-          >
-            From first command to production deployment in under 5 minutes
-          </motion.p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((step, index) => (
-            <motion.div
-              key={step.step}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative"
-            >
-              {/* Connector line */}
-              {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-8 left-full w-full h-px bg-border -translate-x-1/2 z-0" />
-              )}
-
-              <div className="card relative z-10 h-full">
-                {/* Step number */}
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-2 rounded-lg bg-background">
-                    <step.icon className="h-5 w-5" />
-                  </div>
-                  <span className="text-2xl font-bold text-foreground/20">{step.step}</span>
-                </div>
-
-                <h3 className="text-lg font-semibold mb-2">{step.title}</h3>
-                <p className="text-sm text-foreground-secondary mb-4">{step.description}</p>
-
-                {/* Code snippet */}
-                <div className="code-block text-xs overflow-x-auto">
-                  <pre>
-                    <code className="text-foreground-secondary">{step.code}</code>
-                  </pre>
-                </div>
-
-                {/* Duration */}
-                <div className="mt-4 text-xs text-foreground-secondary">
-                  ~{step.duration}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Total time */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="mt-12 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-border bg-background-secondary">
-            <span className="text-foreground-secondary">Total time:</span>
-            <span className="text-xl font-bold gradient-text">~5 minutes</span>
-          </div>
-        </motion.div>
-      </div>
+    <section className="container-wide py-14 md:py-20">
+      <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Three checks to try first</h2>
+      <ol className="mt-7 grid gap-5 md:grid-cols-3">
+        {steps.map((item, i) => (
+          <li key={item.title} className="card flex flex-col">
+            <span className="font-mono text-sm font-semibold text-violet-800 dark:text-violet-300" aria-hidden="true">0{i+1}</span>
+            <h3 className="mt-3 text-xl font-semibold">{item.title}</h3>
+            <p className="mt-2 mb-5 leading-relaxed text-foreground-secondary">{item.body}</p>
+            <Link className="mt-auto inline-flex items-center gap-2 py-2 font-medium hover:underline" href={item.link}>
+              {item.action} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

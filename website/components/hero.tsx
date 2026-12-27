@@ -1,116 +1,44 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, ScanText, ShieldCheck } from 'lucide-react';
+import { detectPII, redactText } from '@/app/playground/detection';
 
 export function Hero() {
+  const request = 'Please send a new quote to jordan@example.com by Friday.';
+  const masked = redactText(request, detectPII(request));
   return (
-    <section className="relative overflow-hidden py-20 md:py-32">
-      {/* Gradient background effect */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-r from-gradient-from to-gradient-to opacity-20 blur-3xl" />
-      </div>
-
-      <div className="container-wide">
-        <div className="mx-auto max-w-3xl text-center">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center space-x-2 px-4 py-1.5 mb-8 rounded-full border border-border bg-background-secondary"
-          >
-            <Sparkles className="h-4 w-4 text-gradient-from" />
-            <span className="text-sm font-medium">New: CoFounder 3.2 — 35 Packages, SOC2, Marketplace, Benchmarks, Adapters</span>
-          </motion.div>
-
-          {/* Heading */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-balance mb-6"
-          >
-            The AI Guardrail Layer{' '}
-            <span className="gradient-text">For Every Agent Framework</span>
-          </motion.h1>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg md:text-xl text-foreground-secondary text-balance mb-10 max-w-2xl mx-auto"
-          >
-            Production-ready guardrails for AI agents. <span className="text-foreground font-semibold">PII detection, prompt injection blocking, 9 compliance frameworks, sandbox, streaming, benchmarks, and observability</span> — wrapping Anthropic Agent SDK, OpenClaw, and any LLM provider. Like NeMo Guardrails, but TypeScript-first with 35 packages, CI/CD, MCP, and VS Code built in.
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            <Link
-              href="/docs/quick-start"
-              className="btn-primary px-6 py-3 text-base group"
-            >
-              Get Started
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+    <section className="relative isolate overflow-hidden border-b border-border py-12 sm:py-20 lg:py-24">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-50 via-background to-sky-50 dark:from-violet-950/40 dark:to-slate-950" />
+      <div className="container-wide grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
+            <ShieldCheck size={18} aria-hidden="true" /> Open-source AI guardrails
+          </p>
+          <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-balance">
+            Check what your AI agent <span className="text-violet-700 dark:text-violet-300">sees and sends.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-foreground-secondary">
+            CoFounder Guard helps you mask personal details before a prompt reaches a model, flag suspicious instructions and review the reply before it goes out.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/playground" className="btn-primary gap-2 px-5 py-3 text-base">
+              Try the guardrails <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link
-              href="/training"
-              className="btn-secondary px-6 py-3 text-base"
-            >
-              View Training
-            </Link>
-          </motion.div>
-
-          {/* Stats - Updated with cost savings prominence */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto"
-          >
-            <div className="text-center p-4 rounded-lg bg-background-secondary border border-border">
-              <div className="text-3xl md:text-4xl font-bold gradient-text">70%</div>
-              <div className="text-sm text-foreground-secondary mt-1">Cost Savings</div>
-            </div>
-            <div className="text-center p-4 rounded-lg bg-background-secondary border border-border">
-              <div className="text-3xl md:text-4xl font-bold gradient-text">400K</div>
-              <div className="text-sm text-foreground-secondary mt-1">Token Context</div>
-            </div>
-            <div className="text-center p-4 rounded-lg bg-background-secondary border border-border">
-              <div className="text-3xl md:text-4xl font-bold gradient-text">35</div>
-              <div className="text-sm text-foreground-secondary mt-1">Packages</div>
-            </div>
-            <div className="text-center p-4 rounded-lg bg-background-secondary border border-border">
-              <div className="text-3xl md:text-4xl font-bold gradient-text">5min</div>
-              <div className="text-sm text-foreground-secondary mt-1">To Production</div>
-            </div>
-          </motion.div>
-
-          {/* Code snippet preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="mt-16 text-left"
-          >
-            <div className="code-block font-mono text-sm">
-              <div className="text-foreground-secondary">$ npm install @waymakerai/aicofounder-guard @waymakerai/aicofounder-policies @waymakerai/aicofounder-agent-sdk</div>
-              <div className="mt-2 text-gradient-from">✓ Installed CoFounder 3.1 packages</div>
-              <div className="text-foreground-secondary mt-2">{`import { ComplianceEnforcer, PresetRules } from '@waymakerai/aicofounder-compliance';`}</div>
-              <div className="text-foreground-secondary">{`import { GuidelineManager, Conditions } from '@waymakerai/aicofounder-guidelines';`}</div>
-              <div className="text-foreground-secondary">{`import { ContextOptimizer } from '@waymakerai/aicofounder-context-optimizer';`}</div>
-              <div className="mt-2 text-gradient-to">{`// AI guardrails configured for a healthcare workflow`}</div>
-              <div className="text-foreground-secondary">{`const enforcer = new ComplianceEnforcer([PresetRules.hipaa()]);`}</div>
-            </div>
-          </motion.div>
+            <Link href="/docs/quick-start" className="btn-secondary px-5 py-3 text-base">Install Guard</Link>
+          </div>
+          <p className="mt-4 text-sm text-foreground-secondary">Try a sample in your browser without signing in or adding an API key.</p>
         </div>
+        <figure className="min-w-0 rounded-3xl border border-slate-700 bg-slate-950 p-5 text-slate-50 shadow-xl sm:p-8">
+          <figcaption className="flex items-center gap-2 border-b border-slate-700 pb-5 text-sm font-medium">
+            <ScanText size={19} className="text-violet-300" aria-hidden="true" /> Example · A customer asks for a quote
+          </figcaption>
+          <div className="mt-6 text-sm text-slate-300">Original request</div>
+          <p className="mt-2 text-lg leading-relaxed [overflow-wrap:anywhere]">{request}</p>
+          <div className="mt-6 text-sm font-medium text-emerald-300">After email masking</div>
+          <p className="mt-2 rounded-xl border border-emerald-300/30 bg-emerald-300/10 p-4 text-lg leading-relaxed [overflow-wrap:anywhere]">
+            {masked.split('[EMAIL REDACTED]').map((part, i) => <span key={i}>{i > 0 && <strong className="font-mono text-base text-emerald-300">[EMAIL REDACTED]</strong>}{part}</span>)}
+          </p>
+          <p className="mt-5 text-sm leading-relaxed text-slate-300">The model can help draft the quote. Your team keeps the address and decides when to send it.</p>
+        </figure>
       </div>
     </section>
   );

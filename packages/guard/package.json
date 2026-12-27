@@ -1,6 +1,6 @@
 {
   "name": "@waymakerai/aicofounder-guard",
-  "version": "1.0.0",
+  "version": "1.0.1-rc.1",
   "description": "Lightweight runtime guardrails for LLM APIs - PII, injection, cost, compliance in one import",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -29,7 +29,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/waymaker-ai/cofounder.git",
+    "url": "https://github.com/waymaker-ai/ranavibe.git",
     "directory": "packages/guard"
   },
   "homepage": "https://cofounder.cx",

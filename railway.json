@@ -5,6 +5,8 @@
     "dockerfilePath": "website/Dockerfile"
   },
   "deploy": {
+    "healthcheckPath": "/playground",
+    "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }

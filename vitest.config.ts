@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['packages/**/*.test.ts'],
+    include: ['packages/**/*.test.ts', 'website/app/playground/**/*.test.ts'],
     exclude: ['node_modules', 'dist', '.next', '**/node_modules/**', '**/dist/**'],
     globals: true,
     environment: 'node',

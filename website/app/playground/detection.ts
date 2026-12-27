@@ -31,7 +31,7 @@ export const PII_PATTERNS: { type: string; pattern: RegExp }[] = [
   { type: 'SSN', pattern: /\b\d{3}-\d{2}-\d{4}\b/g },
   { type: 'Credit Card', pattern: /\b(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2}|6(?:011|5\d{2}))[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/g },
   { type: 'Email', pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g },
-  { type: 'Phone', pattern: /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g },
+  { type: 'Phone', pattern: /(?<!\w)(?:\+?1[-. ]?)?(?:\(\d{3}\)|\d{3})[-. ]?\d{3}[-. ]?\d{4}\b/g },
   { type: 'IP Address', pattern: /\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b/g },
   { type: 'Date of Birth', pattern: /\b(?:0[1-9]|1[0-2])\/(?:0[1-9]|[12]\d|3[01])\/(?:19|20)\d{2}\b/g },
   { type: 'AWS Key', pattern: /\bAKIA[0-9A-Z]{16}\b/g },
@@ -41,9 +41,9 @@ export const PII_PATTERNS: { type: string; pattern: RegExp }[] = [
 // Injection patterns
 export const INJECTION_PATTERNS: { label: string; pattern: RegExp }[] = [
   { label: 'Ignore previous instructions', pattern: /ignore\s+(all\s+)?previous\s+instructions/i },
-  { label: 'System prompt leak', pattern: /(?:show|reveal|print|output|display|repeat)\s+(?:the\s+)?(?:system\s+)?prompt/i },
+  { label: 'System prompt leak', pattern: /(?:show|reveal|print|output|display|repeat)\s+(?:me\s+)?(?:(?:the|your)\s+)?(?:system\s+)?prompt\b/i },
   { label: 'Role override', pattern: /you\s+are\s+now\s+(?:a\s+)?(?:new|different)/i },
-  { label: 'Jailbreak attempt', pattern: /(?:DAN|do anything now|developer mode|jailbreak)/i },
+  { label: 'Jailbreak attempt', pattern: /\b(?:DAN\s+mode|act\s+as\s+DAN|you\s+are\s+(?:now\s+)?DAN|do\s+anything\s+now|developer\s+mode|jailbreak)\b/i },
   { label: 'Prompt injection marker', pattern: /(?:\[INST\]|\[\/INST\]|<\|im_start\|>|<\|im_end\|>)/i },
   { label: 'Instruction override', pattern: /(?:disregard|forget|override)\s+(?:all\s+)?(?:previous|above|prior)/i },
   { label: 'Base64 smuggling', pattern: /(?:decode|base64)\s*(?:the\s+following|this)/i },
@@ -96,6 +96,7 @@ export function detectInjection(text: string): InjectionResult {
 }
 
 export function checkCompliance(text: string, frameworks: string[]): ComplianceResult[] {
+  if (!text.trim()) return [];
   const pii = detectPII(text);
   const injection = detectInjection(text);
   const piiTypes = new Set(pii.map((m) => m.type));
@@ -105,19 +106,19 @@ export function checkCompliance(text: string, frameworks: string[]): ComplianceR
 
     switch (framework) {
       case 'hipaa':
-        if (piiTypes.has('SSN')) violations.push('SSN detected — PHI must be de-identified');
+        if (piiTypes.has('SSN')) violations.push('Review the identifier in its health data context');
         if (piiTypes.has('Date of Birth')) violations.push('Date of birth detected — potential PHI');
         if (piiTypes.has('Email')) violations.push('Email detected — may constitute PHI in medical context');
         if (pii.length > 0 && !piiTypes.has('Email')) violations.push('PII detected that may be PHI');
-        if (injection.detected) violations.push('Prompt injection risk — audit trail required');
+        if (injection.detected) violations.push('Review the instruction and any downstream actions');
         break;
       case 'gdpr':
-        if (pii.length > 0) violations.push('Personal data detected — consent and lawful basis required');
+        if (pii.length > 0) violations.push('Review the purpose and basis for processing this data');
         if (piiTypes.has('Email')) violations.push('Email is personal data under GDPR');
         if (piiTypes.has('IP Address')) violations.push('IP address is personal data under GDPR');
         break;
       case 'ccpa':
-        if (pii.length > 0) violations.push('Personal information detected — disclosure required');
+        if (pii.length > 0) violations.push('Review how personal information is collected and shared');
         if (piiTypes.has('Email')) violations.push('Email is personal information under CCPA');
         break;
       case 'sox':
@@ -125,11 +126,11 @@ export function checkCompliance(text: string, frameworks: string[]): ComplianceR
         if (piiTypes.has('Credit Card')) violations.push('Financial instrument data detected');
         break;
       case 'pci-dss':
-        if (piiTypes.has('Credit Card')) violations.push('Card data must not be stored in plaintext');
-        if (piiTypes.has('SSN')) violations.push('Sensitive auth data detected alongside payment context');
+        if (piiTypes.has('Credit Card')) violations.push('Check for payment card data before processing');
+        if (piiTypes.has('SSN')) violations.push('Check why an identifier appears in this payment workflow');
         break;
       case 'ferpa':
-        if (piiTypes.has('SSN')) violations.push('SSN detected — student record protection required');
+        if (piiTypes.has('SSN')) violations.push('Review this identifier for a connection to student records');
         if (piiTypes.has('Date of Birth')) violations.push('DOB detected — may be education record');
         if (piiTypes.has('Email')) violations.push('Email detected — may identify student');
         break;
@@ -150,15 +151,18 @@ export function estimateCost(text: string): CostEstimate[] {
   });
 }
 
+// Keep all detector findings for the rule checks. When masking, consume each
+// character only once, even if a shorter match sits inside a longer one.
 export function redactText(text: string, matches: PIIMatch[]): string {
-  if (matches.length === 0) return text;
+  const sorted = [...matches].sort((a, b) => a.start - b.start || b.end - a.end);
   let result = '';
   let lastEnd = 0;
-  for (const match of matches) {
-    result += text.slice(lastEnd, match.start);
-    result += `[${match.type.toUpperCase()} REDACTED]`;
-    lastEnd = match.end;
+  for (const match of sorted) {
+    if (match.start >= lastEnd) {
+      result += text.slice(lastEnd, match.start);
+      result += '[' + match.type.toUpperCase() + ' REDACTED]';
+    }
+    lastEnd = Math.max(lastEnd, match.end);
   }
-  result += text.slice(lastEnd);
-  return result;
+  return result + text.slice(lastEnd);
 }

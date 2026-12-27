@@ -167,17 +167,20 @@ export function detectPII(text: string): PIIFinding[] {
 
 export function redactPII(text: string): { redacted: string; findings: PIIFinding[] } {
   const findings = detectPII(text);
-  let redacted = text;
-  let offset = 0;
+  const parts: string[] = [];
+  let cursor = 0;
 
+  // Findings are in source order. Emit one label per overlapping group and
+  // keep all offsets relative to the original input, including nested matches.
   for (const finding of findings) {
-    const start = finding.start + offset;
-    const end = finding.end + offset;
-    redacted = redacted.slice(0, start) + finding.redacted + redacted.slice(end);
-    offset += finding.redacted.length - (finding.end - finding.start);
+    if (finding.start >= cursor) {
+      parts.push(text.slice(cursor, finding.start), finding.redacted);
+    }
+    cursor = Math.max(cursor, finding.end);
   }
 
-  return { redacted, findings };
+  parts.push(text.slice(cursor));
+  return { redacted: parts.join(''), findings };
 }
 
 export function hasPII(text: string): boolean {

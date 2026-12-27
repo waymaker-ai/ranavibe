@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Moon, Sun, Menu, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const links = [
   { href: '/docs', label: 'Docs' },
@@ -19,6 +19,7 @@ const links = [
 
 export function Navigation() {
   const pathname = usePathname();
+  const menu = useRef<HTMLButtonElement>(null);
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,13 +29,18 @@ export function Navigation() {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav aria-label="Primary" onKeyDown={(e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        menu.current?.focus();
+      }
+    }} className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container-wide">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2 group">
             <motion.div
-              className="text-xl font-bold gradient-text"
+              className="text-xl font-bold text-violet-800 dark:text-violet-300"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.2 }}
             >
@@ -46,13 +52,13 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex md:items-center md:space-x-1">
+          <div className="hidden xl:flex xl:items-center xl:space-x-1">
             {links.map((link) => {
               const isActive = pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
-                  href={link.href}
+                  href={link.href} aria-current={pathname === link.href ? 'page' : undefined}
                   className={`relative px-4 py-2 text-sm font-medium transition-colors hover:text-foreground ${
                     isActive ? 'text-foreground' : 'text-foreground-secondary'
                   }`}
@@ -89,24 +95,27 @@ export function Navigation() {
 
             {/* GitHub link */}
             <Link
-              href="https://github.com/waymaker-ai/cofounder"
+              href="https://github.com/waymaker-ai/ranavibe"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex btn-secondary px-4 py-2"
+              className="hidden xl:inline-flex btn-secondary px-4 py-2"
             >
               GitHub
             </Link>
 
             {/* Get Started */}
-            <Link href="/docs/quick-start" className="hidden md:inline-flex btn-primary px-4 py-2">
+            <Link href="/docs/quick-start" className="hidden xl:inline-flex btn-primary px-4 py-2">
               Get Started
             </Link>
 
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-md hover:bg-background-secondary transition-colors"
-              aria-label="Toggle menu"
+              className="xl:hidden p-2 rounded-md hover:bg-background-secondary transition-colors"
+              ref={menu}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? 'site-menu' : undefined}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" />
@@ -123,13 +132,13 @@ export function Navigation() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden py-4 border-t border-border"
+            id="site-menu" className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto py-4 border-t border-border"
           >
             <div className="flex flex-col space-y-3">
               {links.map((link) => (
                 <Link
                   key={link.href}
-                  href={link.href}
+                  href={link.href} aria-current={pathname === link.href ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                     pathname.startsWith(link.href)
@@ -142,7 +151,7 @@ export function Navigation() {
               ))}
               <div className="flex flex-col space-y-2 px-4 pt-2">
                 <Link
-                  href="https://github.com/waymaker-ai/cofounder"
+                  href="https://github.com/waymaker-ai/ranavibe"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-secondary px-4 py-2 text-center"

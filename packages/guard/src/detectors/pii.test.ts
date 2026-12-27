@@ -179,6 +179,22 @@ describe('detectPII', () => {
 });
 
 describe('redactPII', () => {
+  it('keeps nested matches from exposing later data or duplicating surrounding text', () => {
+    const text = '🌱 2025550100@example.org, then demo@example.org!';
+    const result = redactPII(text);
+    expect(result.redacted).toBe('🌱 [REDACTED_EMAIL], then [REDACTED_EMAIL]!');
+    expect(result.findings.some((f) => f.type === 'phone')).toBe(true);
+    for (const finding of result.findings) {
+      expect(text.slice(finding.start, finding.end)).toBe(finding.value);
+    }
+  });
+
+  it('covers the union of partially overlapping matches with one label', () => {
+    const result = redactPII('Use MRN: SAMPLE123@example.org here.');
+    expect(result.redacted).toBe('Use [REDACTED_MRN] here.');
+    expect(result.findings).toHaveLength(2);
+  });
+
   it('should redact email addresses', () => {
     const result = redactPII('Email: test@example.com');
     expect(result.redacted).toBe('Email: [REDACTED_EMAIL]');

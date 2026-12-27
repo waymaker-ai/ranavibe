@@ -88,13 +88,13 @@ const features = [
   },
   {
     icon: Smartphone,
-    title: '70% Cost Savings',
+    title: 'Cost and budget checks',
     description: 'Real-time cost tracking with pricing for 25+ models. Budget enforcement, model routing, caching, and prompt optimization. Projected monthly cost reports.',
   },
   {
     icon: Box,
     title: 'Sandboxed Execution',
-    description: 'Run untrusted AI-generated code safely with @waymakerai/aicofounder-sandbox. Process isolation, resource limits, timeout enforcement, and output capture. Evaluate agent tool calls within configured execution limits.',
+    description: 'Test execution limits with @waymakerai/aicofounder-sandbox. Process isolation, resource limits, timeout enforcement, and output capture. Evaluate agent tool calls within configured execution limits.',
     isNew: true,
   },
   {
@@ -117,14 +117,14 @@ const features = [
   },
   {
     icon: Scale,
-    title: 'Like NeMo Guardrails, But Better',
-    description: 'Everything NVIDIA NeMo Guardrails does — PII, injection, topical control, content safety — plus compliance frameworks, cost tracking, CI/CD, dashboard, sandbox, streaming, and MCP. TypeScript-first with 35 packages.',
+    title: 'Rule-based checks',
+    description: 'Choose which signals should warn, mask or stop a request. Verify the behavior on representative examples from your workflow.',
   },
 ];
 
 export function Features() {
   return (
-    <section className="py-20 md:py-32 border-t border-border">
+    <section id="features" className="scroll-mt-16 py-20 md:py-32 border-t border-border">
       <div className="container-wide">
         <div className="text-center mb-16">
           <motion.h2
@@ -143,7 +143,7 @@ export function Features() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-lg text-foreground-secondary max-w-2xl mx-auto"
           >
-            35 packages covering detection, compliance, sandbox, streaming, benchmarks, CI/CD, MCP, and VS Code integration
+            Explore detection, policy checks, cost tracking and development tools.
           </motion.p>
         </div>
 

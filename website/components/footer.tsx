@@ -17,7 +17,7 @@ const footerLinks: Record<string, FooterSection> = {
     links: [
       { label: 'Features', href: '/#features' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'Examples', href: '/examples' },
+      { label: 'Guardrails playground', href: '/playground' },
       { label: 'CLI', href: '/docs/cli' },
     ],
   },
@@ -34,7 +34,7 @@ const footerLinks: Record<string, FooterSection> = {
     title: 'Resources',
     links: [
       { label: 'Engineering Journal', href: '/blog' },
-      { label: 'GitHub', href: 'https://github.com/waymaker-ai/cofounder', external: true },
+      { label: 'GitHub', href: 'https://github.com/waymaker-ai/ranavibe', external: true },
       { label: 'npm', href: 'https://www.npmjs.com/org/waymakerai', external: true },
       { label: 'Discord', href: 'https://discord.gg/cofounder', external: true },
       { label: 'Contact', href: 'mailto:hello@waymaker.cx', external: true },
@@ -113,7 +113,7 @@ export function Footer() {
 
         {/* Bottom Section */}
         <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold gradient-text">CoFounder</span>
             <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gradient-to-r from-gradient-from to-gradient-to text-white">
               BETA
@@ -141,7 +141,7 @@ export function Footer() {
             </Link>
             {/* GitHub */}
             <Link
-              href="https://github.com/waymaker-ai/cofounder"
+              href="https://github.com/waymaker-ai/ranavibe"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground-secondary hover:text-foreground transition-colors"

@@ -44,8 +44,8 @@ const packages = [
     color: 'from-red-500 to-pink-500',
     example: `import { createGuard } from '@waymakerai/aicofounder-guard';
 const g = createGuard({ pii: 'redact', injection: 'block' });
-const client = g.wrap(new Anthropic());
-// All calls now guarded automatically`,
+const result = g.check('Reply to customer@example.com');
+if (result.blocked) throw new Error('Review needed');`,
     isNew: true,
   },
   {
@@ -129,8 +129,8 @@ const matched = await manager.match(context);`,
   {
     name: '@waymakerai/aicofounder-context-optimizer',
     icon: Layers,
-    description: 'Handle 400K+ token contexts with 70% cost savings',
-    features: ['400K Tokens', '70% Savings', 'Smart Chunking', 'Caching'],
+    description: 'Manage longer inputs with chunking and caching',
+    features: ['Smart Chunking', 'Caching'],
     color: 'from-violet-400 to-purple-400',
     example: `const optimizer = new ContextOptimizer({
   strategy: 'hybrid'
@@ -152,7 +152,7 @@ export function Packages() {
             className="inline-flex items-center space-x-2 px-4 py-1.5 mb-6 rounded-full border border-border bg-background"
           >
             <Package className="h-4 w-4 text-gradient-from" />
-            <span className="text-sm font-medium">New in CoFounder 3.1</span>
+            <span className="text-sm font-medium">Developer tools</span>
           </motion.div>
 
           <motion.h2
@@ -162,7 +162,7 @@ export function Packages() {
             transition={{ duration: 0.5 }}
             className="text-3xl md:text-5xl font-bold mb-4"
           >
-            35 Production-Ready Packages
+            Explore the packages
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -183,7 +183,7 @@ export function Packages() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="card hover:border-foreground/20 group flex flex-col"
+              className="card min-w-0 hover:border-foreground/20 group flex flex-col"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className={`p-3 rounded-lg bg-gradient-to-r ${pkg.color} w-fit`}>
@@ -196,7 +196,7 @@ export function Packages() {
                 )}
               </div>
 
-              <h3 className="text-xl font-bold mb-2 font-mono">{pkg.name}</h3>
+              <h3 className="text-xl font-bold mb-2 font-mono [overflow-wrap:anywhere]">{pkg.name}</h3>
               <p className="text-foreground-secondary mb-4">{pkg.description}</p>
 
               <div className="flex flex-wrap gap-2 mb-4">
@@ -227,7 +227,7 @@ export function Packages() {
           className="mt-12 text-center"
         >
           <Link
-            href="https://github.com/waymaker-ai/cofounder"
+            href="https://github.com/waymaker-ai/ranavibe"
             target="_blank"
             className="btn-primary px-6 py-3 text-base group inline-flex items-center"
           >

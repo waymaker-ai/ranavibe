@@ -167,10 +167,8 @@ describe('PII Detection', () => {
 
     it('should redact credit cards with placeholder', () => {
       const result = redactPII('Card: 4532015112830366');
-      // The phone pattern also matches a substring of the 16-digit card number,
-      // so the redacted output will contain phone redaction rather than card redaction
       expect(result.findings.some(f => f.type === 'credit_card')).toBe(true);
-      expect(result.redacted).not.toBe('Card: 4532015112830366');
+      expect(result.redacted).toBe('Card: [REDACTED_CARD]');
     });
 
     it('should redact multiple PII items preserving text structure', () => {

@@ -72,8 +72,9 @@ export default function RootLayout({
         <PWAInitializer />
         <MarketingAnalytics />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-background focus:p-3">Skip to content</a>
           <Navigation />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 scroll-mt-20">{children}</main>
           <Footer />
           <PWAInstall />
         </ThemeProvider>
