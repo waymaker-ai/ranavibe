@@ -71,6 +71,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+  guard-coverage:
+    name: Guard coverage and playground regressions
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Keep the whole-workspace coverage job and its thresholds unchanged.
+      - name: Enforce the same thresholds for the shipped Guard package
+        run: pnpm exec vitest run packages/guard/src website/app/playground --coverage --coverage.include='packages/guard/src/**/*.ts'
+
   typecheck:
     name: TypeScript Type Check
     needs: install
