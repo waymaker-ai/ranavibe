@@ -195,7 +195,7 @@ const resources = [
   {
     icon: BookOpen,
     title: 'Case Studies',
-    description: 'Real-world examples of teams using CoFounder in production',
+    description: 'Practice examples for sales, support and scheduling teams',
     href: '/case-studies',
   },
 ];

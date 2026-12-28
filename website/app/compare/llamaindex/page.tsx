@@ -203,30 +203,16 @@ export default function LlamaIndexComparisonPage() {
             CoFounder vs LlamaIndex
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            LlamaIndex pioneered RAG frameworks. CoFounder builds on those
-            patterns with a simpler API, TypeScript-first design, and production
-            features.
+            Trace a retrieved document into a reply. Decide which records the
+            user may read and which details should stay out of the model input.
           </p>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-6 mb-16">
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-green-400 mb-2">70%</div>
-            <div className="text-gray-400 text-sm">Less Code</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-blue-400 mb-2">100%</div>
-            <div className="text-gray-400 text-sm">TypeScript</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-purple-400 mb-2">
-              Built-in
-            </div>
-            <div className="text-gray-400 text-sm">Cost Tracking</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-yellow-400 mb-2">~50KB</div>
-            <div className="text-gray-400 text-sm">Bundle Size</div>
+          <div className="cf-buttons justify-center">
+            <Link href="/playground" className="btn-primary">
+              Try a guardrail
+            </Link>
+            <Link href="/checklist" className="btn-secondary">
+              Plan a comparison
+            </Link>
           </div>
         </div>
 

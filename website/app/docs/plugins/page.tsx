@@ -262,7 +262,7 @@ export default function PluginsPage() {
           className="mt-16 card"
         >
           <h2 className="text-2xl font-bold mb-6">All Available Plugins</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               '@waymakerai/aicofounder-plugins/slack',
               '@waymakerai/aicofounder-plugins/voice',
@@ -274,7 +274,7 @@ export default function PluginsPage() {
             ].map((pkg) => (
               <div
                 key={pkg}
-                className="p-4 rounded-lg bg-background-secondary text-center font-mono text-sm"
+                className="p-4 rounded-lg bg-background-secondary text-center font-mono text-sm break-all"
               >
                 {pkg}
               </div>

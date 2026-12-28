@@ -93,28 +93,17 @@ export default function VercelAIComparisonPage() {
             CoFounder vs Vercel AI SDK
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            Vercel AI SDK is great for getting started. CoFounder builds on
-            those patterns and adds everything you need for production: testing,
-            security, observability, and more.
+            Compare how you would check a request and handle a streamed
+            response. Test your current SDK version before changing a working
+            integration.
           </p>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-6 mb-16">
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-green-400 mb-2">+8</div>
-            <div className="text-gray-400 text-sm">Extra Features</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-blue-400 mb-2">100%</div>
-            <div className="text-gray-400 text-sm">Compatible API</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-purple-400 mb-2">1 day</div>
-            <div className="text-gray-400 text-sm">Migration Time</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-yellow-400 mb-2">MIT</div>
-            <div className="text-gray-400 text-sm">Licensed</div>
+          <div className="cf-buttons justify-center">
+            <Link href="/playground" className="btn-primary">
+              Try a guardrail
+            </Link>
+            <Link href="/checklist" className="btn-secondary">
+              Plan a comparison
+            </Link>
           </div>
         </div>
 

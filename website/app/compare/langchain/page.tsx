@@ -130,23 +130,16 @@ export default function LangChainComparisonPage() {
             CoFounder vs LangChain
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            LangChain is powerful but complex. CoFounder gives you the same
-            capabilities with 90% less code and a gentler learning curve.
+            Compare one chat request in both frameworks. Where would you inspect
+            the input, check a proposed action and hold a reply for review?
           </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-4xl font-bold text-green-400 mb-2">90%</div>
-            <div className="text-gray-400">Less Code</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-4xl font-bold text-blue-400 mb-2">10x</div>
-            <div className="text-gray-400">Faster Setup</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-4xl font-bold text-purple-400 mb-2">100%</div>
-            <div className="text-gray-400">TypeScript</div>
+          <div className="cf-buttons justify-center">
+            <Link href="/playground" className="btn-primary">
+              Try a guardrail
+            </Link>
+            <Link href="/checklist" className="btn-secondary">
+              Plan a comparison
+            </Link>
           </div>
         </div>
 

@@ -797,3 +797,104 @@
     padding: 7px 4px;
   }
 }
+
+/* The lesson library and comparison tables follow the reader's theme. */
+#main-content .prose {
+  --tw-prose-body: hsl(var(--foreground-secondary));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-links: hsl(var(--accent));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-lead: hsl(var(--foreground-secondary));
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-quote-borders: hsl(var(--accent));
+  --tw-prose-counters: hsl(var(--accent));
+  --tw-prose-bullets: hsl(var(--accent));
+  --tw-prose-hr: hsl(var(--border));
+  --tw-prose-th-borders: hsl(var(--border));
+  --tw-prose-td-borders: hsl(var(--border));
+  --tw-prose-pre-bg: #0c292d;
+  --tw-prose-pre-code: #d8f6e8;
+  font-size: clamp(1.02rem, 1.65vw, 1.15rem);
+}
+#main-content .prose pre {
+  border-radius: 16px;
+}
+#main-content .prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+#main-content .prose h1 {
+  letter-spacing: -0.05em;
+}
+#main-content .min-h-screen.bg-black.text-white {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+#main-content
+  .min-h-screen.bg-black
+  :is([class*='text-gray-'], [class*='text-blue-300']) {
+  color: hsl(var(--foreground-secondary));
+}
+#main-content
+  .min-h-screen.bg-black
+  :is([class*='border-gray-'], [class*='divide-gray-'] > *) {
+  border-color: hsl(var(--border));
+}
+#main-content
+  .min-h-screen.bg-black
+  :is([class*='bg-gray-900'], [class*='bg-gray-800'], [class*='bg-black/']) {
+  background-color: hsl(var(--background-secondary));
+}
+#main-content
+  .min-h-screen.bg-black
+  :is(.text-white, .hover\:text-white:hover) {
+  color: hsl(var(--foreground));
+}
+#main-content
+  .min-h-screen.bg-black
+  :is(
+    .text-blue-400,
+    .text-green-400,
+    .text-emerald-400,
+    .text-purple-400,
+    .text-transparent
+  ) {
+  color: hsl(var(--accent));
+  background-image: none;
+}
+#main-content .min-h-screen.bg-black :is(.text-yellow-400, .text-orange-400) {
+  color: #884506;
+}
+#main-content .min-h-screen.bg-black .text-red-400 {
+  color: #ae2828;
+}
+.dark
+  #main-content
+  .min-h-screen.bg-black
+  :is(.text-yellow-400, .text-orange-400) {
+  color: #ffd49a;
+}
+.dark #main-content .min-h-screen.bg-black .text-red-400 {
+  color: #ffaca4;
+}
+#main-content .min-h-screen.bg-black a.bg-white {
+  background: var(--button);
+  color: var(--ink);
+  border-radius: 11px;
+}
+#main-content .min-h-screen.bg-black a.bg-white:hover {
+  background: hsl(var(--accent));
+}
+#main-content .min-h-screen.bg-black table :is(th, td) {
+  overflow-wrap: normal;
+}
+#main-content .bg-gradient-to-r.from-gradient-from.text-white,
+#main-content .bg-gradient-to-br.from-gradient-from.text-white {
+  background: var(--button);
+  color: var(--ink);
+}
+#main-content .font-mono:not(pre) {
+  overflow-wrap: anywhere;
+}

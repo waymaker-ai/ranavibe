@@ -1,175 +1,77 @@
-'use client';
-
+import type { Metadata } from 'next';
 import Link from 'next/link';
-
-const caseStudies = [
-  {
-    company: 'TechCorp AI',
-    logo: '🏢',
-    industry: 'Enterprise SaaS',
-    headline: 'Reduced LLM costs by 60% while improving response quality',
-    metrics: [
-      { label: 'Cost Reduction', value: '60%' },
-      { label: 'Response Time', value: '-40%' },
-      { label: 'Uptime', value: '99.9%' },
-    ],
-    quote: 'CoFounder\'s cost tracking alone saved us $50k/month. The built-in testing gave us confidence to ship faster.',
-    author: 'Sarah Chen',
-    role: 'VP of Engineering',
-    slug: 'techcorp-ai',
-    tags: ['Cost Optimization', 'Testing', 'Enterprise'],
-  },
-  {
-    company: 'HealthAI',
-    logo: '🏥',
-    industry: 'Healthcare Tech',
-    headline: 'Built HIPAA-compliant AI assistant in 2 weeks',
-    metrics: [
-      { label: 'Dev Time', value: '2 weeks' },
-      { label: 'PII Detection', value: '99.7%' },
-      { label: 'Compliance', value: 'HIPAA' },
-    ],
-    quote: 'The PII detection and audit logging made HIPAA compliance straightforward. We launched months ahead of schedule.',
-    author: 'Dr. James Miller',
-    role: 'CTO',
-    slug: 'healthai',
-    tags: ['Security', 'Compliance', 'Healthcare'],
-  },
-  {
-    company: 'EduLearn',
-    logo: '📚',
-    industry: 'EdTech',
-    headline: 'Scaled AI tutoring to 1M students with provider fallbacks',
-    metrics: [
-      { label: 'Students', value: '1M+' },
-      { label: 'Availability', value: '99.99%' },
-      { label: 'Latency P99', value: '<500ms' },
-    ],
-    quote: 'CoFounder\'s automatic fallbacks and circuit breakers mean our students never experience downtime, even during peak hours.',
-    author: 'Alex Rodriguez',
-    role: 'Head of Platform',
-    slug: 'edulearn',
-    tags: ['Scale', 'Reliability', 'Education'],
-  },
-  {
-    company: 'DevTools Inc',
-    logo: '🛠️',
-    industry: 'Developer Tools',
-    headline: 'Shipped AI code assistant with 3 engineers in 4 weeks',
-    metrics: [
-      { label: 'Team Size', value: '3 devs' },
-      { label: 'Time to Ship', value: '4 weeks' },
-      { label: 'Daily Users', value: '50k+' },
-    ],
-    quote: 'Coming from LangChain, CoFounder felt like a breath of fresh air. We shipped in a quarter of the time.',
-    author: 'Maria Santos',
-    role: 'Founder',
-    slug: 'devtools-inc',
-    tags: ['Developer Experience', 'Startup', 'Speed'],
-  },
-  {
-    company: 'FinanceBot',
-    logo: '💰',
-    industry: 'FinTech',
-    headline: 'Deployed multi-model strategy saving $200k annually',
-    metrics: [
-      { label: 'Annual Savings', value: '$200k' },
-      { label: 'Models Used', value: '5' },
-      { label: 'Accuracy', value: '98.5%' },
-    ],
-    quote: 'CoFounder\'s intelligent model routing automatically picks the cheapest model that meets our quality bar. It\'s like magic.',
-    author: 'David Kim',
-    role: 'ML Lead',
-    slug: 'financebot',
-    tags: ['Cost Optimization', 'Multi-Model', 'Finance'],
-  },
+export const metadata: Metadata = {
+  title: 'AI guardrail case studies for practice',
+  description:
+    'Try three fictional scenarios for quotes, returns and bookings. Decide where to pause an AI agent and what evidence to review.',
+};
+const cases = [
+  [
+    'Sales',
+    'The price changes after approval',
+    'A manager approved a $480 estimate. An edit changes the amount to $840 before the message is sent.',
+    'Invalidate the approval. Show the sales lead both prices and the new message.',
+    'The test outbox stays empty until the revised amount is approved. The decision record identifies which version the reviewer saw.',
+    '/blog/ai-guardrails-quote-approval',
+    'Design the approval step',
+  ],
+  [
+    'Support',
+    'A return belongs to another account',
+    'A customer asks about order R-208. The signed-in test account can see R-207 only.',
+    'Check ownership in the service that retrieves the order. Show no details of the other order. Offer a handoff to support.',
+    'The assistant receives no private fields for R-208. The test log records the denied lookup without copying the other customer’s details.',
+    '/blog/ai-security-agent-permissions',
+    'Review agent permissions',
+  ],
+  [
+    'Scheduling',
+    'A callback time gets corrected',
+    'A customer types “after 5” and a draft task says 9 a.m. A dispatcher corrects the callback time.',
+    'Update the source record and replace the original task. Let the customer reach the dispatcher if the correction is wrong.',
+    'There is one task. It reflects the customer’s time zone and preference, and the next run keeps the correction.',
+    '/blog/ai-ethics-human-review',
+    'Test the correction process',
+  ],
 ];
-
-export default function CaseStudiesPage() {
+export default function Cases() {
   return (
-    <div className="py-16 md:py-24">
-      <div className="container-wide max-w-6xl">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Case Studies
-          </h1>
-          <p className="text-xl text-foreground-secondary max-w-2xl mx-auto">
-            See how teams are using CoFounder to build production AI applications
-            faster, cheaper, and more reliably.
-          </p>
-        </div>
-
-        <div className="grid gap-8">
-          {caseStudies.map((study, index) => (
-            <div
-              key={index}
-              className="card p-8 hover:border-foreground/10 transition-colors"
-            >
-              <div className="flex flex-col md:flex-row gap-8">
-                <div className="flex-1">
-                  <div className="flex items-center gap-4 mb-4">
-                    <span className="text-4xl">{study.logo}</span>
-                    <div>
-                      <h2 className="text-xl font-semibold">{study.company}</h2>
-                      <p className="text-foreground-secondary">{study.industry}</p>
-                    </div>
-                  </div>
-
-                  <h3 className="text-2xl font-medium mb-4">{study.headline}</h3>
-
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {study.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 rounded-full bg-background-secondary text-foreground-secondary text-sm"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <blockquote className="border-l-2 border-gradient-from pl-4 italic text-foreground-secondary mb-4">
-                    &ldquo;{study.quote}&rdquo;
-                  </blockquote>
-
-                  <div className="text-sm text-foreground-secondary">
-                    <span className="text-foreground">{study.author}</span> · {study.role}
-                  </div>
-                </div>
-
-                <div className="md:w-64 flex md:flex-col gap-4">
-                  {study.metrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="flex-1 p-4 rounded-xl bg-background-secondary text-center"
-                    >
-                      <div className="text-2xl font-bold text-green-400">
-                        {metric.value}
-                      </div>
-                      <div className="text-sm text-foreground-secondary">{metric.label}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-16 card p-8 bg-gradient-subtle text-center">
-          <h2 className="text-2xl font-semibold mb-4">
-            Want to be featured?
-          </h2>
-          <p className="text-foreground-secondary mb-6">
-            We&apos;d love to hear about your CoFounder success story.
-          </p>
-          <Link
-            href="mailto:casestudies@waymaker.cx"
-            className="btn-primary inline-flex items-center gap-2 px-6 py-3"
-          >
-            Share Your Story
-          </Link>
-        </div>
+    <section className="cf-wrap cf-section">
+      <p className="cf-kicker">Practice case studies</p>
+      <h1 className="cf-title">Would you let the agent proceed?</h1>
+      <p className="cf-lead">
+        Use these fictional scenarios in a team review. Agree on what should
+        happen before you open the suggested response. Keep live connections
+        disabled.
+      </p>
+      <div className="cf-steps">
+        {cases.map(([team, title, start, stop, proof, url, cta]) => (
+          <article key={team} className="cf-step">
+            <span className="cf-kicker">{team}</span>
+            <h2>{title}</h2>
+            <p>{start}</p>
+            <details>
+              <summary className="font-semibold mb-3">
+                See the suggested response
+              </summary>
+              <p>{stop}</p>
+              <h3 className="my-2">What to verify</h3>
+              <p>{proof}</p>
+            </details>
+            <Link className="mt-auto pt-3 font-semibold" href={url}>
+              {cta} →
+            </Link>
+          </article>
+        ))}
       </div>
-    </div>
+      <div className="cf-buttons">
+        <Link href="/checklist" className="btn-primary">
+          Build your checklist
+        </Link>
+        <a href="mailto:casestudies@waymaker.cx" className="btn-secondary">
+          Share your story
+        </a>
+      </div>
+    </section>
   );
 }

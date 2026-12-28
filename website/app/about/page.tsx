@@ -17,7 +17,7 @@ const team = [
     name: 'Ashley Kays',
     role: 'Creator & Lead',
     company: 'Waymaker.cx',
-    linkedin: 'https://linkedin.com/in/ashleykaysdesigner',
+    linkedin: 'https://www.linkedin.com/in/ashleykays/',
   },
   {
     name: 'Chuck Kays',
