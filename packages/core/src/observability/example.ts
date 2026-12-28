@@ -281,6 +281,10 @@ async function simulateChatRequest(tracer: Tracer): Promise<void> {
 
     // Export and display
     const exported = tracer.exportTrace(requestSpan.context.traceId);
+    if (!exported) {
+      console.warn('Request trace unavailable');
+      return;
+    }
     console.log('\nComplete Request Trace:');
     console.log(JSON.stringify(exported, null, 2));
 

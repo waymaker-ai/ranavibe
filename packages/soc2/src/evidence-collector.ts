@@ -54,22 +54,34 @@ export function collectEvidence(
       switch (source.type) {
         case 'dashboard':
           evidence.push(
-            ...collectDashboardEvidence(source.data as unknown as DashboardMetrics, config)
+            ...collectDashboardEvidence(
+              source.data as unknown as DashboardMetrics,
+              config
+            )
           );
           break;
         case 'audit_log':
           evidence.push(
-            ...collectAuditLogEvidence(source.data as unknown as { entries: AuditLogEntry[] }, config)
+            ...collectAuditLogEvidence(
+              source.data as unknown as { entries: AuditLogEntry[] },
+              config
+            )
           );
           break;
         case 'policy':
           evidence.push(
-            ...collectPolicyEvidence(source.data as unknown as { policies: PolicySummary[] }, config)
+            ...collectPolicyEvidence(
+              source.data as unknown as { policies: PolicySummary[] },
+              config
+            )
           );
           break;
         case 'ci_scan':
           evidence.push(
-            ...collectCIScanEvidence(source.data as unknown as { scans: CIScanSummary[] }, config)
+            ...collectCIScanEvidence(
+              source.data as unknown as { scans: CIScanSummary[] },
+              config
+            )
           );
           break;
         case 'guard_report':
@@ -123,9 +135,12 @@ function collectDashboardEvidence(
     data: {
       totalRequests: metrics.totalRequests,
       blockedRequests: metrics.blockedRequests,
-      blockRate: metrics.totalRequests > 0
-        ? ((metrics.blockedRequests / metrics.totalRequests) * 100).toFixed(2) + '%'
-        : '0%',
+      blockRate:
+        metrics.totalRequests > 0
+          ? ((metrics.blockedRequests / metrics.totalRequests) * 100).toFixed(
+              2
+            ) + '%'
+          : '0%',
       avgResponseTime: metrics.avgResponseTime,
       uptime: metrics.uptime,
     },
@@ -141,9 +156,11 @@ function collectDashboardEvidence(
     source: 'aicofounder-dashboard',
     data: {
       totalDetections: metrics.piiDetections,
-      detectionRate: metrics.totalRequests > 0
-        ? ((metrics.piiDetections / metrics.totalRequests) * 100).toFixed(4) + '%'
-        : '0%',
+      detectionRate:
+        metrics.totalRequests > 0
+          ? ((metrics.piiDetections / metrics.totalRequests) * 100).toFixed(4) +
+            '%'
+          : '0%',
     },
   });
 
@@ -157,9 +174,12 @@ function collectDashboardEvidence(
     source: 'aicofounder-dashboard',
     data: {
       totalAttempts: metrics.injectionAttempts,
-      attemptRate: metrics.totalRequests > 0
-        ? ((metrics.injectionAttempts / metrics.totalRequests) * 100).toFixed(4) + '%'
-        : '0%',
+      attemptRate:
+        metrics.totalRequests > 0
+          ? ((metrics.injectionAttempts / metrics.totalRequests) * 100).toFixed(
+              4
+            ) + '%'
+          : '0%',
     },
   });
 
@@ -173,9 +193,13 @@ function collectDashboardEvidence(
     source: 'aicofounder-dashboard',
     data: {
       totalViolations: metrics.complianceViolations,
-      violationRate: metrics.totalRequests > 0
-        ? ((metrics.complianceViolations / metrics.totalRequests) * 100).toFixed(4) + '%'
-        : '0%',
+      violationRate:
+        metrics.totalRequests > 0
+          ? (
+              (metrics.complianceViolations / metrics.totalRequests) *
+              100
+            ).toFixed(4) + '%'
+          : '0%',
     },
   });
 
@@ -209,8 +233,10 @@ function collectAuditLogEvidence(
 
   // Filter entries within audit period
   const periodEntries = logData.entries.filter((entry) => {
-    return entry.timestamp >= config.auditPeriod.startDate &&
-      entry.timestamp <= config.auditPeriod.endDate;
+    return (
+      entry.timestamp >= config.auditPeriod.startDate &&
+      entry.timestamp <= config.auditPeriod.endDate
+    );
   });
 
   const limitedEntries = periodEntries.slice(0, maxEntries);
@@ -248,7 +274,8 @@ function collectAuditLogEvidence(
     source: 'aicofounder-audit-log',
     data: {
       totalEvents: accessEvents.length,
-      successfulAccess: accessEvents.filter((e) => e.outcome === 'success').length,
+      successfulAccess: accessEvents.filter((e) => e.outcome === 'success')
+        .length,
       failedAccess: accessEvents.filter((e) => e.outcome === 'failure').length,
       blockedAccess: accessEvents.filter((e) => e.outcome === 'blocked').length,
       uniqueActors: new Set(accessEvents.map((e) => e.actor)).size,
@@ -257,7 +284,8 @@ function collectAuditLogEvidence(
 
   // Configuration change events
   const changeEvents = limitedEntries.filter(
-    (e) => e.eventType === 'configuration_change' || e.eventType === 'policy_update'
+    (e) =>
+      e.eventType === 'configuration_change' || e.eventType === 'policy_update'
   );
   evidence.push({
     id: generateEvidenceId('audit-changes'),
@@ -275,9 +303,7 @@ function collectAuditLogEvidence(
   });
 
   // Violation events
-  const violationEvents = limitedEntries.filter(
-    (e) => e.outcome === 'blocked'
-  );
+  const violationEvents = limitedEntries.filter((e) => e.outcome === 'blocked');
   evidence.push({
     id: generateEvidenceId('audit-violations'),
     type: 'log' as EvidenceType,
@@ -361,8 +387,10 @@ function collectCIScanEvidence(
 
   // Filter scans within audit period
   const periodScans = scanData.scans.filter((scan) => {
-    return scan.timestamp >= config.auditPeriod.startDate &&
-      scan.timestamp <= config.auditPeriod.endDate;
+    return (
+      scan.timestamp >= config.auditPeriod.startDate &&
+      scan.timestamp <= config.auditPeriod.endDate
+    );
   });
 
   // CI scan summary
@@ -380,11 +408,15 @@ function collectCIScanEvidence(
       totalScans: periodScans.length,
       passed: passedScans.length,
       failed: failedScans.length,
-      passRate: periodScans.length > 0
-        ? ((passedScans.length / periodScans.length) * 100).toFixed(1) + '%'
-        : 'N/A',
+      passRate:
+        periodScans.length > 0
+          ? ((passedScans.length / periodScans.length) * 100).toFixed(1) + '%'
+          : 'N/A',
       totalFindings: periodScans.reduce((sum, s) => sum + s.findings, 0),
-      criticalFindings: periodScans.reduce((sum, s) => sum + s.criticalFindings, 0),
+      criticalFindings: periodScans.reduce(
+        (sum, s) => sum + s.criticalFindings,
+        0
+      ),
       uniqueRepositories: new Set(periodScans.map((s) => s.repository)).size,
     },
   });
@@ -425,9 +457,18 @@ function collectGuardReportEvidence(
   const now = new Date().toISOString();
 
   // Overall guard effectiveness
-  const totalChecks = reportData.reports.reduce((sum, r) => sum + r.totalChecks, 0);
-  const totalViolations = reportData.reports.reduce((sum, r) => sum + r.violations, 0);
-  const totalFalsePositives = reportData.reports.reduce((sum, r) => sum + r.falsePositives, 0);
+  const totalChecks = reportData.reports.reduce(
+    (sum, r) => sum + r.totalChecks,
+    0
+  );
+  const totalViolations = reportData.reports.reduce(
+    (sum, r) => sum + r.violations,
+    0
+  );
+  const totalFalsePositives = reportData.reports.reduce(
+    (sum, r) => sum + r.falsePositives,
+    0
+  );
 
   evidence.push({
     id: generateEvidenceId('guard-overview'),
@@ -440,12 +481,14 @@ function collectGuardReportEvidence(
       totalChecks,
       totalViolations,
       totalFalsePositives,
-      violationRate: totalChecks > 0
-        ? ((totalViolations / totalChecks) * 100).toFixed(4) + '%'
-        : '0%',
-      falsePositiveRate: totalViolations > 0
-        ? ((totalFalsePositives / totalViolations) * 100).toFixed(2) + '%'
-        : '0%',
+      violationRate:
+        totalChecks > 0
+          ? ((totalViolations / totalChecks) * 100).toFixed(4) + '%'
+          : '0%',
+      falsePositiveRate:
+        totalViolations > 0
+          ? ((totalFalsePositives / totalViolations) * 100).toFixed(2) + '%'
+          : '0%',
       guardTypes: reportData.reports.map((r) => r.guardType),
     },
   });
@@ -464,9 +507,14 @@ function collectGuardReportEvidence(
         totalChecks: report.totalChecks,
         violations: report.violations,
         falsePositives: report.falsePositives,
-        accuracy: report.totalChecks > 0
-          ? (((report.totalChecks - report.falsePositives) / report.totalChecks) * 100).toFixed(2) + '%'
-          : 'N/A',
+        accuracy:
+          report.totalChecks > 0
+            ? (
+                ((report.totalChecks - report.falsePositives) /
+                  report.totalChecks) *
+                100
+              ).toFixed(2) + '%'
+            : 'N/A',
         topFindings: report.topFindings,
       },
     });
@@ -476,7 +524,7 @@ function collectGuardReportEvidence(
 }
 
 /** Count occurrences of values for a given key in an array of objects. */
-function countBy<T extends Record<string, unknown>>(
+function countBy<T extends object>(
   items: T[],
   key: keyof T
 ): Record<string, number> {
@@ -489,7 +537,7 @@ function countBy<T extends Record<string, unknown>>(
 }
 
 /** Count occurrences of a property value in an array. */
-function countByProp<T extends Record<string, unknown>>(
+function countByProp<T extends object>(
   items: T[],
   key: keyof T
 ): Record<string, number> {

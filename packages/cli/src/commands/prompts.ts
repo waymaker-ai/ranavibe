@@ -58,7 +58,10 @@ interface PromptAnalysis {
 const STORE_DIR = path.join(os.homedir(), '.aicofounder');
 const STORE_FILE = path.join(STORE_DIR, 'prompts.json');
 
-const DEFAULT_CATEGORIES: Record<PromptCategory, { color: string; description: string }> = {
+const DEFAULT_CATEGORIES: Record<
+  PromptCategory,
+  { color: string; description: string }
+> = {
   agent: { color: 'blue', description: 'Agent system prompts and personas' },
   generation: { color: 'green', description: 'Code generation prompts' },
   mcp: { color: 'magenta', description: 'MCP server prompts' },
@@ -109,7 +112,7 @@ function generateId(): string {
 
 function extractVariables(content: string): string[] {
   const matches = content.match(/\{\{([^}]+)\}\}/g) || [];
-  return [...new Set(matches.map(m => m.replace(/[{}]/g, '').trim()))];
+  return [...new Set(matches.map((m) => m.replace(/[{}]/g, '').trim()))];
 }
 
 function estimateTokens(text: string): number {
@@ -127,8 +130,16 @@ function analyzePrompt(content: string): PromptAnalysis {
   let clarity = 100;
 
   // Check for vague language
-  const vagueWords = ['maybe', 'perhaps', 'might', 'could possibly', 'somewhat', 'kind of', 'sort of'];
-  vagueWords.forEach(word => {
+  const vagueWords = [
+    'maybe',
+    'perhaps',
+    'might',
+    'could possibly',
+    'somewhat',
+    'kind of',
+    'sort of',
+  ];
+  vagueWords.forEach((word) => {
     if (content.toLowerCase().includes(word)) {
       clarity -= 10;
       issues.push({
@@ -140,23 +151,38 @@ function analyzePrompt(content: string): PromptAnalysis {
   });
 
   // Check for clear structure
-  const hasStructure = content.includes('\n') || content.includes('1.') || content.includes('-');
+  const hasStructure =
+    content.includes('\n') || content.includes('1.') || content.includes('-');
   if (!hasStructure && content.length > 200) {
     clarity -= 15;
-    suggestions.push('Consider breaking the prompt into sections or bullet points');
+    suggestions.push(
+      'Consider breaking the prompt into sections or bullet points'
+    );
   }
 
   // Calculate specificity score
   let specificity = 50;
 
   // Check for specific instructions
-  if (content.includes('must') || content.includes('should') || content.includes('always')) {
+  if (
+    content.includes('must') ||
+    content.includes('should') ||
+    content.includes('always')
+  ) {
     specificity += 15;
   }
-  if (content.includes('never') || content.includes('avoid') || content.includes('do not')) {
+  if (
+    content.includes('never') ||
+    content.includes('avoid') ||
+    content.includes('do not')
+  ) {
     specificity += 10;
   }
-  if (content.includes('example') || content.includes('e.g.') || content.includes('such as')) {
+  if (
+    content.includes('example') ||
+    content.includes('e.g.') ||
+    content.includes('such as')
+  ) {
     specificity += 15;
   }
   if (variables.length > 0) {
@@ -164,7 +190,11 @@ function analyzePrompt(content: string): PromptAnalysis {
   }
 
   // Check for output format specification
-  if (content.includes('format') || content.includes('output') || content.includes('respond with')) {
+  if (
+    content.includes('format') ||
+    content.includes('output') ||
+    content.includes('respond with')
+  ) {
     specificity += 10;
   } else {
     suggestions.push('Consider specifying the expected output format');
@@ -173,15 +203,29 @@ function analyzePrompt(content: string): PromptAnalysis {
   // Calculate actionability score
   let actionability = 50;
 
-  const actionVerbs = ['create', 'generate', 'write', 'build', 'analyze', 'review', 'implement', 'design', 'explain'];
-  actionVerbs.forEach(verb => {
+  const actionVerbs = [
+    'create',
+    'generate',
+    'write',
+    'build',
+    'analyze',
+    'review',
+    'implement',
+    'design',
+    'explain',
+  ];
+  actionVerbs.forEach((verb) => {
     if (content.toLowerCase().includes(verb)) {
       actionability += 5;
     }
   });
 
   // Check for context
-  if (content.includes('context') || content.includes('background') || content.includes('given')) {
+  if (
+    content.includes('context') ||
+    content.includes('background') ||
+    content.includes('given')
+  ) {
     actionability += 10;
   }
 
@@ -204,8 +248,13 @@ function analyzePrompt(content: string): PromptAnalysis {
   }
 
   // Check for role definition
-  if (!content.toLowerCase().includes('you are') && !content.toLowerCase().includes('act as')) {
-    suggestions.push('Consider adding a role definition (e.g., "You are a...")');
+  if (
+    !content.toLowerCase().includes('you are') &&
+    !content.toLowerCase().includes('act as')
+  ) {
+    suggestions.push(
+      'Consider adding a role definition (e.g., "You are a...")'
+    );
   }
 
   return {
@@ -219,8 +268,8 @@ function analyzePrompt(content: string): PromptAnalysis {
   };
 }
 
-function getCategoryColor(category: PromptCategory): chalk.Chalk {
-  const colors: Record<string, chalk.Chalk> = {
+function getCategoryColor(category: PromptCategory): typeof chalk {
+  const colors: Record<string, typeof chalk> = {
     blue: chalk.blue,
     green: chalk.green,
     magenta: chalk.magenta,
@@ -238,7 +287,10 @@ function formatPromptPreview(content: string, maxLength = 80): string {
 }
 
 // Built-in prompt templates
-const BUILTIN_PROMPTS: Omit<SavedPrompt, 'id' | 'createdAt' | 'updatedAt' | 'usageCount'>[] = [
+const BUILTIN_PROMPTS: Omit<
+  SavedPrompt,
+  'id' | 'createdAt' | 'updatedAt' | 'usageCount'
+>[] = [
   {
     name: 'TypeScript Agent',
     description: 'System prompt for a TypeScript-focused coding agent',
@@ -381,7 +433,10 @@ export function registerPromptCommands(program: Command): void {
     .command('save')
     .description('Save a new prompt')
     .option('-n, --name <name>', 'Prompt name')
-    .option('-c, --category <category>', 'Category (agent, generation, mcp, system, task, custom)')
+    .option(
+      '-c, --category <category>',
+      'Category (agent, generation, mcp, system, task, custom)'
+    )
     .option('-t, --tags <tags>', 'Comma-separated tags')
     .option('-f, --file <file>', 'Read prompt from file')
     .action(async (options) => {
@@ -418,7 +473,8 @@ export function registerPromptCommands(program: Command): void {
           name: 'name',
           message: 'Prompt name:',
           default: options.name,
-          validate: (input: string) => input.trim().length > 0 || 'Name is required',
+          validate: (input: string) =>
+            input.trim().length > 0 || 'Name is required',
         },
         {
           type: 'input',
@@ -452,7 +508,10 @@ export function registerPromptCommands(program: Command): void {
         description: answers.description || undefined,
         content: content.trim(),
         category: answers.category as PromptCategory,
-        tags: answers.tags.split(',').map((t: string) => t.trim()).filter(Boolean),
+        tags: answers.tags
+          .split(',')
+          .map((t: string) => t.trim())
+          .filter(Boolean),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         usageCount: 0,
@@ -487,35 +546,46 @@ export function registerPromptCommands(program: Command): void {
 
       // Add built-in prompts if store is empty
       if (filtered.length === 0) {
-        console.log(chalk.yellow('\nNo saved prompts yet. Here are some built-in templates:\n'));
+        console.log(
+          chalk.yellow(
+            '\nNo saved prompts yet. Here are some built-in templates:\n'
+          )
+        );
         BUILTIN_PROMPTS.forEach((p, i) => {
           const color = getCategoryColor(p.category);
           console.log(chalk.white.bold(`${i + 1}. ${p.name}`));
           console.log(chalk.gray(`   ${p.description}`));
-          console.log(`   ${color(`[${p.category}]`)} ${chalk.gray(p.tags.join(', '))}`);
+          console.log(
+            `   ${color(`[${p.category}]`)} ${chalk.gray(p.tags.join(', '))}`
+          );
           console.log();
         });
-        console.log(chalk.gray('Use `aicofounder prompts import-builtins` to import these templates.\n'));
+        console.log(
+          chalk.gray(
+            'Use `aicofounder prompts import-builtins` to import these templates.\n'
+          )
+        );
         return;
       }
 
       // Apply filters
       if (options.category) {
-        filtered = filtered.filter(p => p.category === options.category);
+        filtered = filtered.filter((p) => p.category === options.category);
       }
       if (options.tag) {
-        filtered = filtered.filter(p => p.tags.includes(options.tag));
+        filtered = filtered.filter((p) => p.tags.includes(options.tag));
       }
       if (options.favorites) {
-        filtered = filtered.filter(p => p.isFavorite);
+        filtered = filtered.filter((p) => p.isFavorite);
       }
       if (options.search) {
         const query = options.search.toLowerCase();
-        filtered = filtered.filter(p =>
-          p.name.toLowerCase().includes(query) ||
-          p.description?.toLowerCase().includes(query) ||
-          p.content.toLowerCase().includes(query) ||
-          p.tags.some(t => t.toLowerCase().includes(query))
+        filtered = filtered.filter(
+          (p) =>
+            p.name.toLowerCase().includes(query) ||
+            p.description?.toLowerCase().includes(query) ||
+            p.content.toLowerCase().includes(query) ||
+            p.tags.some((t) => t.toLowerCase().includes(query))
         );
       }
 
@@ -523,7 +593,9 @@ export function registerPromptCommands(program: Command): void {
       filtered.sort((a, b) => {
         if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
         if (a.usageCount !== b.usageCount) return b.usageCount - a.usageCount;
-        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+        return (
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
       });
 
       console.log(chalk.blue.bold(`\n📚 Saved Prompts (${filtered.length})\n`));
@@ -540,9 +612,17 @@ export function registerPromptCommands(program: Command): void {
         if (prompt.description) {
           console.log(chalk.gray(`   ${prompt.description}`));
         }
-        console.log(`   ${color(`[${prompt.category}]`)} ${chalk.gray(prompt.tags.join(', '))}`);
-        console.log(chalk.gray(`   Preview: ${formatPromptPreview(prompt.content)}`));
-        console.log(chalk.gray(`   Used: ${prompt.usageCount}x | ID: ${prompt.id.substring(0, 15)}...`));
+        console.log(
+          `   ${color(`[${prompt.category}]`)} ${chalk.gray(prompt.tags.join(', '))}`
+        );
+        console.log(
+          chalk.gray(`   Preview: ${formatPromptPreview(prompt.content)}`)
+        );
+        console.log(
+          chalk.gray(
+            `   Used: ${prompt.usageCount}x | ID: ${prompt.id.substring(0, 15)}...`
+          )
+        );
         console.log();
       });
     });
@@ -556,14 +636,19 @@ export function registerPromptCommands(program: Command): void {
     .action(async (nameOrId, options) => {
       const store = loadStore();
       const prompt = store.prompts.find(
-        p => p.id === nameOrId ||
-             p.name.toLowerCase() === nameOrId.toLowerCase() ||
-             p.id.startsWith(nameOrId)
+        (p) =>
+          p.id === nameOrId ||
+          p.name.toLowerCase() === nameOrId.toLowerCase() ||
+          p.id.startsWith(nameOrId)
       );
 
       if (!prompt) {
         console.error(chalk.red(`Prompt not found: ${nameOrId}`));
-        console.log(chalk.gray('\nUse `aicofounder prompts list` to see available prompts.\n'));
+        console.log(
+          chalk.gray(
+            '\nUse `aicofounder prompts list` to see available prompts.\n'
+          )
+        );
         process.exit(1);
       }
 
@@ -579,7 +664,10 @@ export function registerPromptCommands(program: Command): void {
         try {
           const vars = JSON.parse(options.vars);
           for (const [key, value] of Object.entries(vars)) {
-            content = content.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), String(value));
+            content = content.replace(
+              new RegExp(`\\{\\{${key}\\}\\}`, 'g'),
+              String(value)
+            );
           }
         } catch {
           console.error(chalk.red('Invalid JSON for variables'));
@@ -590,9 +678,13 @@ export function registerPromptCommands(program: Command): void {
       console.log(chalk.blue.bold(`\n📝 ${prompt.name}\n`));
 
       if (prompt.variables && prompt.variables.length > 0) {
-        const unreplaced = prompt.variables.filter(v => content.includes(`{{${v}}}`));
+        const unreplaced = prompt.variables.filter((v) =>
+          content.includes(`{{${v}}}`)
+        );
         if (unreplaced.length > 0) {
-          console.log(chalk.yellow(`Variables to fill: ${unreplaced.join(', ')}\n`));
+          console.log(
+            chalk.yellow(`Variables to fill: ${unreplaced.join(', ')}\n`)
+          );
         }
       }
 
@@ -619,7 +711,7 @@ export function registerPromptCommands(program: Command): void {
       if (options.name) {
         const store = loadStore();
         const prompt = store.prompts.find(
-          p => p.name.toLowerCase() === options.name.toLowerCase()
+          (p) => p.name.toLowerCase() === options.name.toLowerCase()
         );
         if (!prompt) {
           console.error(chalk.red(`Prompt not found: ${options.name}`));
@@ -633,7 +725,9 @@ export function registerPromptCommands(program: Command): void {
           process.exit(1);
         }
         content = fs.readFileSync(options.file, 'utf-8');
-        console.log(chalk.blue.bold(`\n🔍 Analyzing prompt from: ${options.file}\n`));
+        console.log(
+          chalk.blue.bold(`\n🔍 Analyzing prompt from: ${options.file}\n`)
+        );
       } else {
         const { promptContent } = await inquirer.prompt([
           {
@@ -657,7 +751,8 @@ export function registerPromptCommands(program: Command): void {
         const filled = Math.round(score / 10);
         const empty = 10 - filled;
         const bar = '█'.repeat(filled) + '░'.repeat(empty);
-        const color = score >= 70 ? chalk.green : score >= 40 ? chalk.yellow : chalk.red;
+        const color =
+          score >= 70 ? chalk.green : score >= 40 ? chalk.yellow : chalk.red;
         console.log(`  ${label.padEnd(15)} ${color(bar)} ${score}%`);
       };
 
@@ -666,18 +761,32 @@ export function registerPromptCommands(program: Command): void {
       scoreBar(analysis.actionability, 'Actionability');
 
       console.log();
-      console.log(chalk.gray(`  Estimated tokens: ~${analysis.estimatedTokens}`));
+      console.log(
+        chalk.gray(`  Estimated tokens: ~${analysis.estimatedTokens}`)
+      );
 
       if (analysis.variables.length > 0) {
-        console.log(chalk.gray(`  Variables found: ${analysis.variables.join(', ')}`));
+        console.log(
+          chalk.gray(`  Variables found: ${analysis.variables.join(', ')}`)
+        );
       }
 
       // Display issues
       if (analysis.issues.length > 0) {
         console.log(chalk.white.bold('\n⚠️  Issues:\n'));
-        analysis.issues.forEach(issue => {
-          const icon = issue.type === 'error' ? '❌' : issue.type === 'warning' ? '⚠️' : 'ℹ️';
-          const color = issue.type === 'error' ? chalk.red : issue.type === 'warning' ? chalk.yellow : chalk.blue;
+        analysis.issues.forEach((issue) => {
+          const icon =
+            issue.type === 'error'
+              ? '❌'
+              : issue.type === 'warning'
+                ? '⚠️'
+                : 'ℹ️';
+          const color =
+            issue.type === 'error'
+              ? chalk.red
+              : issue.type === 'warning'
+                ? chalk.yellow
+                : chalk.blue;
           console.log(`  ${icon} ${color(issue.message)}`);
           if (issue.suggestion) {
             console.log(chalk.gray(`     → ${issue.suggestion}`));
@@ -711,7 +820,7 @@ export function registerPromptCommands(program: Command): void {
       if (options.name) {
         const store = loadStore();
         const prompt = store.prompts.find(
-          p => p.name.toLowerCase() === options.name.toLowerCase()
+          (p) => p.name.toLowerCase() === options.name.toLowerCase()
         );
         if (!prompt) {
           console.error(chalk.red(`Prompt not found: ${options.name}`));
@@ -741,14 +850,21 @@ export function registerPromptCommands(program: Command): void {
 
       // Generate improvement suggestions based on analysis
       console.log(chalk.white.bold('Current Prompt Analysis:\n'));
-      console.log(chalk.gray(`  Clarity: ${analysis.clarity}% | Specificity: ${analysis.specificity}% | Actionability: ${analysis.actionability}%\n`));
+      console.log(
+        chalk.gray(
+          `  Clarity: ${analysis.clarity}% | Specificity: ${analysis.specificity}% | Actionability: ${analysis.actionability}%\n`
+        )
+      );
 
       console.log(chalk.white.bold('Suggested Improvements:\n'));
 
       const improvements: string[] = [];
 
       // Add role if missing
-      if (!content.toLowerCase().includes('you are') && !content.toLowerCase().includes('act as')) {
+      if (
+        !content.toLowerCase().includes('you are') &&
+        !content.toLowerCase().includes('act as')
+      ) {
         improvements.push(`Add a role definition at the start:
 ${chalk.green(`You are an expert [domain] assistant. Your role is to [primary function].`)}`);
       }
@@ -779,7 +895,11 @@ Output: [expected output]`)}`);
       }
 
       // Add constraints if missing
-      if (!content.includes('must') && !content.includes('should') && !content.includes('never')) {
+      if (
+        !content.includes('must') &&
+        !content.includes('should') &&
+        !content.includes('never')
+      ) {
         improvements.push(`Add explicit constraints:
 ${chalk.green(`## Constraints
 - Must: [required behaviors]
@@ -797,7 +917,11 @@ Respond with [format type] containing:
       }
 
       if (improvements.length === 0) {
-        console.log(chalk.green('  ✓ Your prompt looks good! No major improvements suggested.\n'));
+        console.log(
+          chalk.green(
+            '  ✓ Your prompt looks good! No major improvements suggested.\n'
+          )
+        );
       } else {
         improvements.forEach((imp, i) => {
           console.log(chalk.cyan(`${i + 1}. ${imp}\n`));
@@ -843,7 +967,11 @@ Respond with [format type] containing:
           store.prompts.push(newPrompt);
           saveStore(store);
 
-          console.log(chalk.green.bold(`\n✅ Improved prompt saved as: ${newPrompt.name}\n`));
+          console.log(
+            chalk.green.bold(
+              `\n✅ Improved prompt saved as: ${newPrompt.name}\n`
+            )
+          );
         }
       }
     });
@@ -857,9 +985,10 @@ Respond with [format type] containing:
     .action(async (nameOrId, options) => {
       const store = loadStore();
       const index = store.prompts.findIndex(
-        p => p.id === nameOrId ||
-             p.name.toLowerCase() === nameOrId.toLowerCase() ||
-             p.id.startsWith(nameOrId)
+        (p) =>
+          p.id === nameOrId ||
+          p.name.toLowerCase() === nameOrId.toLowerCase() ||
+          p.id.startsWith(nameOrId)
       );
 
       if (index === -1) {
@@ -899,9 +1028,10 @@ Respond with [format type] containing:
     .action(async (nameOrId) => {
       const store = loadStore();
       const prompt = store.prompts.find(
-        p => p.id === nameOrId ||
-             p.name.toLowerCase() === nameOrId.toLowerCase() ||
-             p.id.startsWith(nameOrId)
+        (p) =>
+          p.id === nameOrId ||
+          p.name.toLowerCase() === nameOrId.toLowerCase() ||
+          p.id.startsWith(nameOrId)
       );
 
       if (!prompt) {
@@ -913,7 +1043,9 @@ Respond with [format type] containing:
       prompt.updatedAt = new Date().toISOString();
       saveStore(store);
 
-      const status = prompt.isFavorite ? '⭐ Added to favorites' : 'Removed from favorites';
+      const status = prompt.isFavorite
+        ? '⭐ Added to favorites'
+        : 'Removed from favorites';
       console.log(chalk.green(`\n${status}: ${prompt.name}\n`));
     });
 
@@ -928,7 +1060,7 @@ Respond with [format type] containing:
       for (const builtin of BUILTIN_PROMPTS) {
         // Check if already imported
         const exists = store.prompts.some(
-          p => p.name === builtin.name && p.content === builtin.content
+          (p) => p.name === builtin.name && p.content === builtin.content
         );
 
         if (!exists) {
@@ -946,8 +1078,12 @@ Respond with [format type] containing:
       saveStore(store);
 
       if (imported > 0) {
-        console.log(chalk.green(`\n✅ Imported ${imported} built-in prompts\n`));
-        console.log(chalk.gray('Use `aicofounder prompts list` to see them.\n'));
+        console.log(
+          chalk.green(`\n✅ Imported ${imported} built-in prompts\n`)
+        );
+        console.log(
+          chalk.gray('Use `aicofounder prompts list` to see them.\n')
+        );
       } else {
         console.log(chalk.yellow('\nAll built-in prompts already imported.\n'));
       }
@@ -964,7 +1100,7 @@ Respond with [format type] containing:
       let toExport = store.prompts;
 
       if (options.category) {
-        toExport = toExport.filter(p => p.category === options.category);
+        toExport = toExport.filter((p) => p.category === options.category);
       }
 
       const exportData = {
@@ -975,7 +1111,11 @@ Respond with [format type] containing:
       };
 
       fs.writeFileSync(options.output, JSON.stringify(exportData, null, 2));
-      console.log(chalk.green(`\n✅ Exported ${toExport.length} prompts to ${options.output}\n`));
+      console.log(
+        chalk.green(
+          `\n✅ Exported ${toExport.length} prompts to ${options.output}\n`
+        )
+      );
     });
 
   // Import prompts
@@ -998,7 +1138,9 @@ Respond with [format type] containing:
         let skipped = 0;
 
         for (const prompt of importData.prompts || []) {
-          const existing = store.prompts.findIndex(p => p.name === prompt.name);
+          const existing = store.prompts.findIndex(
+            (p) => p.name === prompt.name
+          );
 
           if (existing !== -1) {
             if (options.overwrite) {
@@ -1027,13 +1169,19 @@ Respond with [format type] containing:
         spinner.succeed(chalk.green(`Imported ${imported} prompts`));
 
         if (skipped > 0) {
-          console.log(chalk.yellow(`  ${skipped} prompts skipped (already exist)`));
-          console.log(chalk.gray('  Use --overwrite to replace existing prompts'));
+          console.log(
+            chalk.yellow(`  ${skipped} prompts skipped (already exist)`)
+          );
+          console.log(
+            chalk.gray('  Use --overwrite to replace existing prompts')
+          );
         }
         console.log();
       } catch (error) {
         spinner.fail(chalk.red('Failed to import'));
-        console.error(chalk.red(error instanceof Error ? error.message : String(error)));
+        console.error(
+          chalk.red(error instanceof Error ? error.message : String(error))
+        );
         process.exit(1);
       }
     });
@@ -1045,11 +1193,13 @@ Respond with [format type] containing:
     .action(async (name1, name2) => {
       const store = loadStore();
 
-      const prompt1 = store.prompts.find(p =>
-        p.name.toLowerCase() === name1.toLowerCase() || p.id.startsWith(name1)
+      const prompt1 = store.prompts.find(
+        (p) =>
+          p.name.toLowerCase() === name1.toLowerCase() || p.id.startsWith(name1)
       );
-      const prompt2 = store.prompts.find(p =>
-        p.name.toLowerCase() === name2.toLowerCase() || p.id.startsWith(name2)
+      const prompt2 = store.prompts.find(
+        (p) =>
+          p.name.toLowerCase() === name2.toLowerCase() || p.id.startsWith(name2)
       );
 
       if (!prompt1) {
@@ -1070,26 +1220,46 @@ Respond with [format type] containing:
       const col1 = 30;
       const col2 = 30;
 
-      console.log(`  ${chalk.white.bold(prompt1.name.padEnd(col1))} ${chalk.white.bold(prompt2.name.padEnd(col2))}`);
+      console.log(
+        `  ${chalk.white.bold(prompt1.name.padEnd(col1))} ${chalk.white.bold(prompt2.name.padEnd(col2))}`
+      );
       console.log(chalk.gray('─'.repeat(70)));
 
-      console.log(`  ${`Clarity: ${analysis1.clarity}%`.padEnd(col1)} ${`Clarity: ${analysis2.clarity}%`.padEnd(col2)}`);
-      console.log(`  ${`Specificity: ${analysis1.specificity}%`.padEnd(col1)} ${`Specificity: ${analysis2.specificity}%`.padEnd(col2)}`);
-      console.log(`  ${`Actionability: ${analysis1.actionability}%`.padEnd(col1)} ${`Actionability: ${analysis2.actionability}%`.padEnd(col2)}`);
-      console.log(`  ${`Tokens: ~${analysis1.estimatedTokens}`.padEnd(col1)} ${`Tokens: ~${analysis2.estimatedTokens}`.padEnd(col2)}`);
-      console.log(`  ${`Variables: ${analysis1.variables.length}`.padEnd(col1)} ${`Variables: ${analysis2.variables.length}`.padEnd(col2)}`);
-      console.log(`  ${`Usage: ${prompt1.usageCount}x`.padEnd(col1)} ${`Usage: ${prompt2.usageCount}x`.padEnd(col2)}`);
+      console.log(
+        `  ${`Clarity: ${analysis1.clarity}%`.padEnd(col1)} ${`Clarity: ${analysis2.clarity}%`.padEnd(col2)}`
+      );
+      console.log(
+        `  ${`Specificity: ${analysis1.specificity}%`.padEnd(col1)} ${`Specificity: ${analysis2.specificity}%`.padEnd(col2)}`
+      );
+      console.log(
+        `  ${`Actionability: ${analysis1.actionability}%`.padEnd(col1)} ${`Actionability: ${analysis2.actionability}%`.padEnd(col2)}`
+      );
+      console.log(
+        `  ${`Tokens: ~${analysis1.estimatedTokens}`.padEnd(col1)} ${`Tokens: ~${analysis2.estimatedTokens}`.padEnd(col2)}`
+      );
+      console.log(
+        `  ${`Variables: ${analysis1.variables.length}`.padEnd(col1)} ${`Variables: ${analysis2.variables.length}`.padEnd(col2)}`
+      );
+      console.log(
+        `  ${`Usage: ${prompt1.usageCount}x`.padEnd(col1)} ${`Usage: ${prompt2.usageCount}x`.padEnd(col2)}`
+      );
 
       console.log(chalk.gray('─'.repeat(70)));
 
       // Determine winner
-      const score1 = analysis1.clarity + analysis1.specificity + analysis1.actionability;
-      const score2 = analysis2.clarity + analysis2.specificity + analysis2.actionability;
+      const score1 =
+        analysis1.clarity + analysis1.specificity + analysis1.actionability;
+      const score2 =
+        analysis2.clarity + analysis2.specificity + analysis2.actionability;
 
       if (score1 > score2) {
-        console.log(chalk.green(`\n  ✓ "${prompt1.name}" scores higher overall\n`));
+        console.log(
+          chalk.green(`\n  ✓ "${prompt1.name}" scores higher overall\n`)
+        );
       } else if (score2 > score1) {
-        console.log(chalk.green(`\n  ✓ "${prompt2.name}" scores higher overall\n`));
+        console.log(
+          chalk.green(`\n  ✓ "${prompt2.name}" scores higher overall\n`)
+        );
       } else {
         console.log(chalk.blue('\n  = Both prompts score equally\n'));
       }

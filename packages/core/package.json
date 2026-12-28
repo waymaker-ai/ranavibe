@@ -21,7 +21,7 @@
     "build:no-dts": "tsup src/index.ts --format cjs,esm",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
     "test": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --rootDir ../..",
     "prepare": "npm run build:no-dts"
   },
   "keywords": [

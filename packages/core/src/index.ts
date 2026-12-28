@@ -27,6 +27,12 @@
  */
 
 // Main client
+export {
+  createSecurityTester,
+  listPresets,
+  type SecurityTestReport,
+  type SecurityTestResult,
+} from './security';
 export { CoFounderClient, createCoFounder } from './client';
 
 // Types
@@ -104,10 +110,7 @@ export type {
 } from './providers/retry';
 
 // Rate Limiting
-export {
-  RateLimiter,
-  createRateLimiter,
-} from './providers/rate-limiter';
+export { RateLimiter, createRateLimiter } from './providers/rate-limiter';
 export type {
   RateLimitConfig,
   ProviderRateLimitConfig,
@@ -137,10 +140,7 @@ export type {
 } from './providers/circuit-breaker';
 
 // Request Queue
-export {
-  RequestQueue,
-  createRequestQueue,
-} from './providers/queue';
+export { RequestQueue, createRequestQueue } from './providers/queue';
 export type {
   QueuePriority,
   QueueConfig,
@@ -167,11 +167,7 @@ export type { RedisConfig, CacheType } from './cache';
 export { definePlugin } from './plugins/helpers';
 
 // Slack Plugin
-export {
-  SlackBot,
-  createSlackPlugin,
-  slackPlugin,
-} from './plugins/slack';
+export { SlackBot, createSlackPlugin, slackPlugin } from './plugins/slack';
 export type {
   SlackConfig,
   SlackMessage,
@@ -577,10 +573,7 @@ export type {
 } from './observability';
 
 // Discord Plugin
-export {
-  DiscordPlugin,
-  createDiscordPlugin,
-} from './plugins/discord';
+export { DiscordPlugin, createDiscordPlugin } from './plugins/discord';
 export type {
   DiscordPluginConfig,
   DiscordBotConfig,
@@ -598,10 +591,7 @@ export type {
 } from './plugins/discord';
 
 // Docs Plugin
-export {
-  DocsPlugin,
-  createDocsPlugin,
-} from './plugins/docs';
+export { DocsPlugin, createDocsPlugin } from './plugins/docs';
 export type {
   DocsPluginConfig,
   DocumentSource,
@@ -613,10 +603,7 @@ export type {
 } from './plugins/docs';
 
 // Email Plugin
-export {
-  EmailPlugin,
-  createEmailPlugin,
-} from './plugins/email';
+export { EmailPlugin, createEmailPlugin } from './plugins/email';
 export type {
   EmailProvider,
   EmailPriority,
@@ -669,11 +656,7 @@ export {
   createWaymakerProConfig,
   createEnterpriseConfig,
 } from './api-keys';
-export type {
-  TierType,
-  ApiKeyConfig,
-  ApiKeySource,
-} from './api-keys';
+export type { TierType, ApiKeyConfig, ApiKeySource } from './api-keys';
 
 // ============================================================================
 // Integrations
@@ -997,11 +980,7 @@ export type {
 } from './ai-native';
 
 // Comprehensive Analysis
-export {
-  analyzeResponse,
-  isTrustworthy,
-  isQualityResponse,
-} from './ai-native';
+export { analyzeResponse, isTrustworthy, isQualityResponse } from './ai-native';
 export type { ComprehensiveAnalysis } from './ai-native';
 
 // ============================================================================
@@ -1140,11 +1119,7 @@ export type { MultiModalConfig } from './multi-modal';
 // ============================================================================
 
 // SSO/SAML
-export {
-  SSOManager,
-  SSOMemoryStorage,
-  createSSOManager,
-} from './enterprise';
+export { SSOManager, SSOMemoryStorage, createSSOManager } from './enterprise';
 export type {
   SSOProvider,
   IdentityProvider,
@@ -1354,11 +1329,7 @@ export type {
 // Fine-Tuning Pipeline (Phase 3.1)
 // ============================================================================
 
-export {
-  FineTuner,
-  createFineTuner,
-  prepareDataset,
-} from './finetuning';
+export { FineTuner, createFineTuner, prepareDataset } from './finetuning';
 export type {
   FineTuneProvider,
   DatasetFormat,

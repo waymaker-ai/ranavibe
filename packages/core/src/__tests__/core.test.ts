@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CoFounderClient, createCoFounder } from '../client';
 import { defineConfig, loadConfig } from '../config';
-import type { CoFounderConfig, RanaChatRequest, RanaChatResponse, RanaPlugin } from '../types';
+import type {
+  CoFounderConfig,
+  RanaChatRequest,
+  RanaChatResponse,
+  RanaPlugin,
+} from '../types';
 
 // ---------------------------------------------------------------------------
 // Mock the ProviderManager to avoid real API calls
@@ -13,7 +18,13 @@ vi.mock('../providers/manager', () => {
       content: 'Mock response from provider',
       provider: 'anthropic',
       model: 'claude-3-5-haiku-20241022',
-      cost: { total_cost: 0.001, input_cost: 0.0005, output_cost: 0.0005, input_tokens: 100, output_tokens: 50 },
+      cost: {
+        total_cost: 0.001,
+        input_cost: 0.0005,
+        output_cost: 0.0005,
+        input_tokens: 100,
+        output_tokens: 50,
+      },
       usage: { input_tokens: 100, output_tokens: 50 },
       latency_ms: 150,
     });
@@ -21,12 +32,16 @@ vi.mock('../providers/manager', () => {
       yield { delta: 'Hello ', done: false };
       yield { delta: 'World', done: true };
     });
-    getQueueStats = vi.fn().mockReturnValue({ pending: 0, processing: 0, completed: 10 });
+    getQueueStats = vi
+      .fn()
+      .mockReturnValue({ pending: 0, processing: 0, completed: 10 });
     isQueueEnabled = vi.fn().mockReturnValue(false);
     getQueue = vi.fn().mockReturnValue(null);
     getCircuitBreaker = vi.fn().mockReturnValue({
       getState: vi.fn().mockReturnValue('closed'),
-      getStats: vi.fn().mockReturnValue({ failureRate: 0, failures: 0, successes: 10 }),
+      getStats: vi
+        .fn()
+        .mockReturnValue({ failureRate: 0, failures: 0, successes: 10 }),
       getAllStats: vi.fn().mockReturnValue({}),
       reset: vi.fn(),
       resetAll: vi.fn(),
@@ -48,7 +63,14 @@ vi.mock('../cost-tracker', () => {
     });
     getTotalCost = vi.fn().mockReturnValue(0.05);
     getTotalSaved = vi.fn().mockReturnValue(0.02);
-    getBudgetStatus = vi.fn().mockReturnValue({ remaining: 9.95, limit: 10, used: 0.05, percentage: 0.5 });
+    getBudgetStatus = vi
+      .fn()
+      .mockReturnValue({
+        remaining: 9.95,
+        limit: 10,
+        used: 0.05,
+        percentage: 0.5,
+      });
     setBudget = vi.fn();
     clearBudget = vi.fn();
     willExceedBudget = vi.fn().mockReturnValue(false);
@@ -510,12 +532,14 @@ describe('CoFounderClient - Fluent Builder', () => {
 
 describe('CoFounderClient - Fallback', () => {
   it('should use fallback manager when configured', async () => {
-    const client = new CoFounderClient(makeConfig({
-      fallback: {
-        providers: ['anthropic', 'openai'],
-        maxRetries: 2,
-      },
-    }));
+    const client = new CoFounderClient(
+      makeConfig({
+        fallback: {
+          order: ['anthropic', 'openai'],
+          maxRetries: 2,
+        },
+      })
+    );
 
     const response = await client.chat('test');
     expect(response).toBeDefined();

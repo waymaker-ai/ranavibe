@@ -52,7 +52,10 @@ export class Sandbox {
    * Run a file in the sandbox.
    */
   async runFile(filePath: string): Promise<SandboxResult> {
-    const resolved = path.resolve(this.config.workingDir || process.cwd(), filePath);
+    const resolved = path.resolve(
+      this.config.workingDir || process.cwd(),
+      filePath
+    );
     const code = fs.readFileSync(resolved, 'utf-8');
     return this.run(code);
   }
@@ -105,7 +108,11 @@ export class Sandbox {
     const env = this.config.env ?? {};
 
     // Set up guards
-    const fsGuard = createFilesystemGuard(policy.filesystem, policy.limits, workingDir);
+    const fsGuard = createFilesystemGuard(
+      policy.filesystem,
+      policy.limits,
+      workingDir
+    );
     const netGuard = createNetworkGuard(policy.network);
     const procGuard = createProcessGuard(policy.process);
 
@@ -114,11 +121,15 @@ export class Sandbox {
     const localViolations: Violation[] = [];
 
     // Captured console
-    const makeLogger = (prefix?: string) => (...args: unknown[]) => {
-      const parts = args.map(a => typeof a === 'string' ? a : JSON.stringify(a));
-      const line = (prefix ? `[${prefix}] ` : '') + parts.join(' ') + '\n';
-      output += line;
-    };
+    const makeLogger =
+      (prefix?: string) =>
+      (...args: unknown[]) => {
+        const parts = args.map((a) =>
+          typeof a === 'string' ? a : JSON.stringify(a)
+        );
+        const line = (prefix ? `[${prefix}] ` : '') + parts.join(' ') + '\n';
+        output += line;
+      };
 
     const capturedConsole = {
       log: makeLogger(),
@@ -151,15 +162,30 @@ export class Sandbox {
       if (moduleName === 'path' || moduleName === 'node:path') {
         return path;
       }
-      if (moduleName === 'child_process' || moduleName === 'node:child_process') {
+      if (
+        moduleName === 'child_process' ||
+        moduleName === 'node:child_process'
+      ) {
         return this.createGuardedChildProcess(procGuard);
       }
       // Block all network and dangerous modules in sandbox
       const blocked = [
-        'http', 'https', 'net', 'tls', 'dgram', 'dns',
-        'cluster', 'worker_threads',
-        'node:http', 'node:https', 'node:net', 'node:tls',
-        'node:dgram', 'node:dns', 'node:cluster', 'node:worker_threads',
+        'http',
+        'https',
+        'net',
+        'tls',
+        'dgram',
+        'dns',
+        'cluster',
+        'worker_threads',
+        'node:http',
+        'node:https',
+        'node:net',
+        'node:tls',
+        'node:dgram',
+        'node:dns',
+        'node:cluster',
+        'node:worker_threads',
       ];
       if (blocked.includes(moduleName)) {
         localViolations.push({
@@ -172,8 +198,17 @@ export class Sandbox {
       }
       // Allow safe built-ins
       const safe = [
-        'util', 'events', 'stream', 'string_decoder', 'querystring',
-        'url', 'buffer', 'crypto', 'assert', 'timers', 'os',
+        'util',
+        'events',
+        'stream',
+        'string_decoder',
+        'querystring',
+        'url',
+        'buffer',
+        'crypto',
+        'assert',
+        'timers',
+        'os',
       ];
       const baseName = moduleName.replace('node:', '');
       if (safe.includes(baseName)) {
@@ -191,14 +226,26 @@ export class Sandbox {
       process: {
         env: { ...env },
         cwd: () => workingDir,
-        exit: (code?: number) => { throw new SandboxExit(code ?? 0); },
+        exit: (code?: number) => {
+          throw new SandboxExit(code ?? 0);
+        },
         version: process.version,
         versions: process.versions,
         platform: process.platform,
         arch: process.arch,
         hrtime: process.hrtime.bind(process),
-        stdout: { write: (d: string) => { output += d; return true; } },
-        stderr: { write: (d: string) => { output += `[stderr] ${d}`; return true; } },
+        stdout: {
+          write: (d: string) => {
+            output += d;
+            return true;
+          },
+        },
+        stderr: {
+          write: (d: string) => {
+            output += `[stderr] ${d}`;
+            return true;
+          },
+        },
       },
       Buffer,
       setTimeout: globalThis.setTimeout,
@@ -246,13 +293,16 @@ export class Sandbox {
     try {
       const script = new Script(code, {
         filename: 'sandbox.js',
-        timeout,
       });
 
       const result = script.runInContext(context, { timeout });
 
       // If result is a promise, await with timeout
-      if (result && typeof result === 'object' && typeof (result as any).then === 'function') {
+      if (
+        result &&
+        typeof result === 'object' &&
+        typeof (result as any).then === 'function'
+      ) {
         const timeoutPromise = new Promise<never>((_, reject) => {
           const t = setTimeout(() => {
             reject(new Error('SANDBOX: execution timed out'));
@@ -267,7 +317,10 @@ export class Sandbox {
         exitCode = err.code;
       } else {
         const message = err instanceof Error ? err.message : String(err);
-        if (message.includes('timed out') || message.includes('Script execution timed out')) {
+        if (
+          message.includes('timed out') ||
+          message.includes('Script execution timed out')
+        ) {
           localViolations.push({
             type: 'timeout',
             rule: `timeout (${timeout}ms)`,
@@ -296,7 +349,7 @@ export class Sandbox {
     this.violations = allViolations;
     this.resourceUsage = {
       cpuMs: duration,
-      memoryMB: Math.round(memUsage.heapUsed / 1024 / 1024 * 100) / 100,
+      memoryMB: Math.round((memUsage.heapUsed / 1024 / 1024) * 100) / 100,
       networkBytes: netGuard.state.bytesTransferred,
       filesAccessed: Array.from(fsGuard.state.filesAccessed),
     };
@@ -313,7 +366,9 @@ export class Sandbox {
   /**
    * Create a guarded child_process module that checks commands against policy.
    */
-  private createGuardedChildProcess(guard: ReturnType<typeof createProcessGuard>) {
+  private createGuardedChildProcess(
+    guard: ReturnType<typeof createProcessGuard>
+  ) {
     const checkAndBlock = (command: string) => {
       guard.checkCommand(command);
       throw new Error(`SANDBOX: child_process execution is sandboxed`);
@@ -323,7 +378,9 @@ export class Sandbox {
       spawn: checkAndBlock,
       exec: (cmd: string, ...args: unknown[]) => {
         guard.checkCommand(cmd);
-        const cb = args.find(a => typeof a === 'function') as Function | undefined;
+        const cb = args.find((a) => typeof a === 'function') as
+          | Function
+          | undefined;
         if (cb) {
           cb(new Error(`SANDBOX: child_process.exec is sandboxed`));
           return;
@@ -333,7 +390,9 @@ export class Sandbox {
       execSync: checkAndBlock,
       execFile: checkAndBlock,
       spawnSync: checkAndBlock,
-      fork: () => { throw new Error(`SANDBOX: child_process.fork is not available`); },
+      fork: () => {
+        throw new Error(`SANDBOX: child_process.fork is not available`);
+      },
     };
   }
 }

@@ -45,51 +45,57 @@ export class APIGenerator {
   /**
    * Generate Next.js App Router CRUD API
    */
-  private static generateNextJSCRUD(spec: CRUDSpec, config: APIGeneratorConfig): string {
+  private static generateNextJSCRUD(
+    spec: CRUDSpec,
+    config: APIGeneratorConfig
+  ): string {
     const entityLower = spec.entity.toLowerCase();
     const entityPlural = `${entityLower}s`;
 
     // Build Zod schema
-    const zodFields = spec.fields.map(field => {
-      let zodType = 'z.string()';
+    const zodFields = spec.fields
+      .map((field) => {
+        let zodType = 'z.string()';
 
-      switch (field.type.toLowerCase()) {
-        case 'string':
-          zodType = 'z.string()';
-          if (field.validation === 'email') zodType += '.email()';
-          if (field.validation === 'url') zodType += '.url()';
-          if (field.validation) zodType += `.regex(/${field.validation}/)`;
-          break;
-        case 'number':
-        case 'int':
-        case 'integer':
-          zodType = 'z.number()';
-          break;
-        case 'boolean':
-        case 'bool':
-          zodType = 'z.boolean()';
-          break;
-        case 'date':
-        case 'datetime':
-          zodType = 'z.string().datetime()';
-          break;
-        case 'email':
-          zodType = 'z.string().email()';
-          break;
-        default:
-          zodType = 'z.string()';
-      }
+        switch (field.type.toLowerCase()) {
+          case 'string':
+            zodType = 'z.string()';
+            if (field.validation === 'email') zodType += '.email()';
+            if (field.validation === 'url') zodType += '.url()';
+            if (field.validation) zodType += `.regex(/${field.validation}/)`;
+            break;
+          case 'number':
+          case 'int':
+          case 'integer':
+            zodType = 'z.number()';
+            break;
+          case 'boolean':
+          case 'bool':
+            zodType = 'z.boolean()';
+            break;
+          case 'date':
+          case 'datetime':
+            zodType = 'z.string().datetime()';
+            break;
+          case 'email':
+            zodType = 'z.string().email()';
+            break;
+          default:
+            zodType = 'z.string()';
+        }
 
-      if (field.required) {
-        zodType += `.min(1, '${field.name} is required')`;
-      } else {
-        zodType += '.optional()';
-      }
+        if (field.required) {
+          zodType += `.min(1, '${field.name} is required')`;
+        } else {
+          zodType += '.optional()';
+        }
 
-      return `  ${field.name}: ${zodType},`;
-    }).join('\n');
+        return `  ${field.name}: ${zodType},`;
+      })
+      .join('\n');
 
-    const authMiddleware = spec.authentication ? `
+    const authMiddleware = spec.authentication
+      ? `
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 
@@ -100,16 +106,19 @@ async function requireAuth(request: NextRequest) {
   }
   return session;
 }
-` : '';
+`
+      : '';
 
-    const rateLimitMiddleware = config.includeRateLimit ? `
+    const rateLimitMiddleware = config.includeRateLimit
+      ? `
 import { rateLimit } from '@/lib/rate-limit';
 
 const limiter = rateLimit({
   interval: 60 * 1000, // 1 minute
   uniqueTokenPerInterval: 500,
 });
-` : '';
+`
+      : '';
 
     return `import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -140,7 +149,9 @@ const Query${spec.entity}Schema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    ${config.includeRateLimit ? `
+    ${
+      config.includeRateLimit
+        ? `
     // Rate limiting
     const remaining = await limiter.check(5, 'api_${entityPlural}');
     if (remaining <= 0) {
@@ -149,10 +160,16 @@ export async function GET(request: NextRequest) {
         { status: 429 }
       );
     }
-` : ''}${spec.authentication ? `
+`
+        : ''
+    }${
+      spec.authentication
+        ? `
     // Authentication
     const session = await requireAuth(request);
-` : ''}
+`
+        : ''
+    }
     // Parse and validate query params
     const { searchParams } = new URL(request.url);
     const params = Query${spec.entity}Schema.parse({
@@ -167,9 +184,14 @@ export async function GET(request: NextRequest) {
     const where = params.search
       ? {
           OR: [
-            ${spec.fields.filter(f => f.type === 'string').slice(0, 3).map(f =>
-              `{ ${f.name}: { contains: params.search, mode: 'insensitive' as const } }`
-            ).join(',\n            ')}
+            ${spec.fields
+              .filter((f) => f.type === 'string')
+              .slice(0, 3)
+              .map(
+                (f) =>
+                  `{ ${f.name}: { contains: params.search, mode: 'insensitive' as const } }`
+              )
+              .join(',\n            ')}
           ],
         }
       : {};
@@ -227,7 +249,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    ${config.includeRateLimit ? `
+    ${
+      config.includeRateLimit
+        ? `
     // Rate limiting
     const remaining = await limiter.check(3, 'api_${entityPlural}_create');
     if (remaining <= 0) {
@@ -236,10 +260,16 @@ export async function POST(request: NextRequest) {
         { status: 429 }
       );
     }
-` : ''}${spec.authentication ? `
+`
+        : ''
+    }${
+      spec.authentication
+        ? `
     // Authentication
     const session = await requireAuth(request);
-` : ''}
+`
+        : ''
+    }
     // Parse and validate request body
     const body = await request.json();
     const validated = Create${spec.entity}Schema.parse(body);
@@ -279,7 +309,7 @@ export async function POST(request: NextRequest) {
     // Handle unique constraint violations
     if ((error as any)?.code === 'P2002') {
       return NextResponse.json(
-        { success: false, error: 'A ${entityLower} with this ${(error as any).meta?.target?.[0] || 'value'} already exists' },
+        { success: false, error: \`A ${entityLower} with this \${(error as any).meta?.target?.[0] || 'value'} already exists\` },
         { status: 409 }
       );
     }
@@ -300,10 +330,14 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    ${spec.authentication ? `
+    ${
+      spec.authentication
+        ? `
     // Authentication
     const session = await requireAuth(request);
-` : ''}
+`
+        : ''
+    }
     // Parse and validate request body
     const body = await request.json();
     const validated = Update${spec.entity}Schema.parse(body);
@@ -352,10 +386,14 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    ${spec.authentication ? `
+    ${
+      spec.authentication
+        ? `
     // Authentication & Authorization
     const session = await requireAuth(request);
-` : ''}
+`
+        : ''
+    }
     // Delete ${entityLower}
     await prisma.${entityLower}.delete({
       where: { id: params.id },
@@ -387,7 +425,10 @@ export async function DELETE(
   /**
    * Generate Express CRUD API
    */
-  private static generateExpressCRUD(spec: CRUDSpec, config: APIGeneratorConfig): string {
+  private static generateExpressCRUD(
+    spec: CRUDSpec,
+    config: APIGeneratorConfig
+  ): string {
     const entityLower = spec.entity.toLowerCase();
 
     return `import { Router, Request, Response, NextFunction } from 'express';
@@ -398,7 +439,7 @@ const router = Router();
 
 // Validation schemas
 const Create${spec.entity}Schema = z.object({
-  ${spec.fields.map(f => `${f.name}: z.string()${f.required ? '' : '.optional()'}`).join(',\n  ')}
+  ${spec.fields.map((f) => `${f.name}: z.string()${f.required ? '' : '.optional()'}`).join(',\n  ')}
 });
 
 // Create ${entityLower}
@@ -475,7 +516,10 @@ export default router;
   /**
    * Generate Fastify CRUD API
    */
-  private static generateFastifyCRUD(spec: CRUDSpec, config: APIGeneratorConfig): string {
+  private static generateFastifyCRUD(
+    spec: CRUDSpec,
+    config: APIGeneratorConfig
+  ): string {
     const entityLower = spec.entity.toLowerCase();
 
     return `import { FastifyPluginAsync } from 'fastify';
@@ -484,7 +528,7 @@ import { prisma } from '../lib/prisma';
 
 const ${entityLower}Routes: FastifyPluginAsync = async (fastify, opts) => {
   const Create${spec.entity}Schema = z.object({
-    ${spec.fields.map(f => `${f.name}: z.string()${f.required ? '' : '.optional()'}`).join(',\n    ')}
+    ${spec.fields.map((f) => `${f.name}: z.string()${f.required ? '' : '.optional()'}`).join(',\n    ')}
   });
 
   // Create ${entityLower}
@@ -542,22 +586,25 @@ export default ${entityLower}Routes;
   /**
    * Generate GraphQL schema and resolvers
    */
-  static generateGraphQL(spec: CRUDSpec): { schema: string; resolvers: string } {
+  static generateGraphQL(spec: CRUDSpec): {
+    schema: string;
+    resolvers: string;
+  } {
     const entityLower = spec.entity.toLowerCase();
 
     const schema = `type ${spec.entity} {
   id: ID!
-  ${spec.fields.map(f => `${f.name}: ${this.zodToGraphQLType(f.type)}${f.required ? '!' : ''}`).join('\n  ')}
+  ${spec.fields.map((f) => `${f.name}: ${this.zodToGraphQLType(f.type)}${f.required ? '!' : ''}`).join('\n  ')}
   createdAt: String!
   updatedAt: String!
 }
 
 input Create${spec.entity}Input {
-  ${spec.fields.map(f => `${f.name}: ${this.zodToGraphQLType(f.type)}${f.required ? '!' : ''}`).join('\n  ')}
+  ${spec.fields.map((f) => `${f.name}: ${this.zodToGraphQLType(f.type)}${f.required ? '!' : ''}`).join('\n  ')}
 }
 
 input Update${spec.entity}Input {
-  ${spec.fields.map(f => `${f.name}: ${this.zodToGraphQLType(f.type)}`).join('\n  ')}
+  ${spec.fields.map((f) => `${f.name}: ${this.zodToGraphQLType(f.type)}`).join('\n  ')}
 }
 
 type Query {
@@ -599,9 +646,14 @@ export const resolvers = {
       const where = args.search
         ? {
             OR: [
-              ${spec.fields.filter(f => f.type === 'string').slice(0, 2).map(f =>
-                `{ ${f.name}: { contains: args.search, mode: 'insensitive' } }`
-              ).join(',\n              ')}
+              ${spec.fields
+                .filter((f) => f.type === 'string')
+                .slice(0, 2)
+                .map(
+                  (f) =>
+                    `{ ${f.name}: { contains: args.search, mode: 'insensitive' } }`
+                )
+                .join(',\n              ')}
             ],
           }
         : {};

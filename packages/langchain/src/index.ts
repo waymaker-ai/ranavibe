@@ -23,9 +23,11 @@
  * ```
  */
 
-export interface RanaChatModelConfig {
-  /** CoFounder client instance */
-  aicofounder: any; // CoFounderClient - using any to avoid import issues
+type ClientConfig =
+  | { cofounder: any; aicofounder?: never }
+  | { aicofounder: any; cofounder?: never };
+
+export type RanaChatModelConfig = ClientConfig & {
   /** Provider to use (optional, uses CoFounder routing if not specified) */
   provider?: string;
   /** Model to use */
@@ -38,7 +40,7 @@ export interface RanaChatModelConfig {
   stopSequences?: string[];
   /** Whether to stream responses */
   streaming?: boolean;
-}
+};
 
 /**
  * Message format compatible with LangChain
@@ -79,11 +81,11 @@ export interface ChatResult {
  * cost optimization, and security features within LangChain chains.
  */
 export class RanaChatModel {
-  private aicofounder: any;
+  private cofounder: any;
   private config: RanaChatModelConfig;
 
   constructor(config: RanaChatModelConfig) {
-    this.cofounder = config.cofounder;
+    this.cofounder = config.cofounder ?? config.aicofounder;
     this.config = config;
   }
 
@@ -202,7 +204,9 @@ class RanaChatModelWithTools extends RanaChatModel {
 /**
  * Create a CoFounder chat model for LangChain
  */
-export function createCoFounderChatModel(config: RanaChatModelConfig): RanaChatModel {
+export function createCoFounderChatModel(
+  config: RanaChatModelConfig
+): RanaChatModel {
   return new RanaChatModel(config);
 }
 

@@ -11,16 +11,6 @@
  * - Compliance-specific rules
  */
 
-import type {
-  PIIDetectorConfig,
-} from './pii';
-import type {
-  ContentFilterConfig,
-} from './filter';
-import type {
-  AuditLoggerConfig,
-} from './audit';
-
 export interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
@@ -30,10 +20,40 @@ export interface RateLimitConfig {
 export interface SecurityPresetConfig {
   name: string;
   description: string;
-  pii: PIIDetectorConfig;
-  contentFilter: ContentFilterConfig;
-  rateLimit: RateLimitConfig;
-  auditLog: AuditLoggerConfig;
+  // Declarative policy fields differ from the individual detector constructor options.
+  pii: {
+    enabled: boolean;
+    types: string[];
+    redactionStrategy: 'replace' | 'mask' | 'pseudonymize' | 'block' | 'none';
+    redactionChar: string;
+    logDetections: boolean;
+  };
+  contentFilter: {
+    enabled: boolean;
+    categories: string[];
+    action: 'allow' | 'append' | 'block' | 'replace' | 'warn';
+    customRules: Array<{
+      pattern: RegExp;
+      action: 'append' | 'block' | 'replace' | 'warn';
+      message: string;
+    }>;
+  };
+  rateLimit: {
+    enabled: boolean;
+    requestsPerMinute: number;
+    requestsPerHour: number;
+    requestsPerDay: number;
+    strategy: 'none' | 'sliding-window' | 'strict' | 'token-bucket';
+  };
+  auditLog: {
+    enabled: boolean;
+    events: string[];
+    includeRequest: boolean;
+    includeResponse: boolean;
+    includePII: boolean;
+    retention: number;
+    storage: 'encrypted' | 'memory' | 'standard';
+  };
   promptInjectionProtection: boolean;
   compliance: {
     enabled: boolean;
@@ -169,7 +189,8 @@ export function financePreset(): SecurityPresetConfig {
             'I cannot provide investment advice. Please consult a licensed financial advisor.',
         },
         {
-          pattern: /\b(guaranteed|promise|certain|sure)\s+(profit|return|gain)\b/gi,
+          pattern:
+            /\b(guaranteed|promise|certain|sure)\s+(profit|return|gain)\b/gi,
           action: 'block',
           message: 'Cannot make guarantees about investment returns',
         },
@@ -245,7 +266,8 @@ export function gdprPreset(): SecurityPresetConfig {
       action: 'warn',
       customRules: [
         {
-          pattern: /\b(track|monitor|collect|store)\s+your\s+(data|information|activity)\b/gi,
+          pattern:
+            /\b(track|monitor|collect|store)\s+your\s+(data|information|activity)\b/gi,
           action: 'append',
           message:
             '\n\n[Privacy Notice: We respect your privacy rights under GDPR. You have the right to access, rectify, erase, and port your data. Contact privacy@example.com for requests.]',
@@ -324,7 +346,8 @@ export function ccpaPreset(): SecurityPresetConfig {
       action: 'append',
       customRules: [
         {
-          pattern: /\b(sell|share|disclose)\s+.*(personal|data|information)\b/gi,
+          pattern:
+            /\b(sell|share|disclose)\s+.*(personal|data|information)\b/gi,
           action: 'append',
           message:
             '\n\n[CCPA Notice: California residents have rights regarding their personal information. You can opt-out of sale, request disclosure, and request deletion. Visit our privacy page or contact privacy@example.com.]',
@@ -405,7 +428,8 @@ export function legalPreset(): SecurityPresetConfig {
             'I cannot provide legal advice. Please consult a licensed attorney for your specific situation.',
         },
         {
-          pattern: /\b(attorney-client|privileged|confidential)\s+(communication|document)\b/gi,
+          pattern:
+            /\b(attorney-client|privileged|confidential)\s+(communication|document)\b/gi,
           action: 'warn',
           message: 'Detected potentially privileged information',
         },
@@ -457,7 +481,8 @@ export function legalPreset(): SecurityPresetConfig {
 export function coppaPreset(): SecurityPresetConfig {
   return {
     name: 'COPPA Children',
-    description: 'COPPA-compliant configuration for services with children under 13',
+    description:
+      'COPPA-compliant configuration for services with children under 13',
     pii: {
       enabled: true,
       types: [
@@ -476,11 +501,16 @@ export function coppaPreset(): SecurityPresetConfig {
     },
     contentFilter: {
       enabled: true,
-      categories: ['age_verification', 'parental_consent', 'targeted_advertising'],
+      categories: [
+        'age_verification',
+        'parental_consent',
+        'targeted_advertising',
+      ],
       action: 'block',
       customRules: [
         {
-          pattern: /\b(i am|i'm|my age is)\s+(\d|ten|eleven|twelve|thirteen)\b/gi,
+          pattern:
+            /\b(i am|i'm|my age is)\s+(\d|ten|eleven|twelve|thirteen)\b/gi,
           action: 'block',
           message:
             'We do not collect information from children under 13 without parental consent.',
@@ -594,7 +624,8 @@ export function enterprisePreset(): SecurityPresetConfig {
 export function developmentPreset(): SecurityPresetConfig {
   return {
     name: 'Development',
-    description: 'Minimal security for development and testing (NOT FOR PRODUCTION)',
+    description:
+      'Minimal security for development and testing (NOT FOR PRODUCTION)',
     pii: {
       enabled: false,
       types: [],
@@ -657,7 +688,9 @@ export const securityPresets = {
 /**
  * Get preset by name
  */
-export function getPreset(name: keyof typeof securityPresets): SecurityPresetConfig {
+export function getPreset(
+  name: keyof typeof securityPresets
+): SecurityPresetConfig {
   return securityPresets[name]();
 }
 
