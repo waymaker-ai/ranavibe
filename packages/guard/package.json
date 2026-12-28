@@ -1,6 +1,6 @@
 {
   "name": "@waymakerai/aicofounder-guard",
-  "version": "1.0.1-rc.1",
+  "version": "1.0.1-rc.2",
   "description": "Lightweight runtime guardrails for LLM APIs - PII, injection, cost, compliance in one import",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
