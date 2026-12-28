@@ -77,7 +77,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Type check all packages
-        run: pnpm -r typecheck --if-present
+        run: pnpm -r --no-bail --if-present run typecheck
 
   test:
     name: Test & Coverage
@@ -113,7 +113,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
-        run: pnpm -r build
+        run: pnpm -r --no-bail run build
 
       - name: Run tests with coverage
         run: pnpm vitest run --coverage
@@ -197,7 +197,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
-        run: pnpm -r build
+        run: pnpm -r --no-bail run build
 
   format:
     name: Format Check
