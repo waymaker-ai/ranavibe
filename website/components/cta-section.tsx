@@ -13,7 +13,7 @@ export function CTASection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-2xl border border-border p-12 md:p-20 text-center"
+          className="relative overflow-hidden rounded-2xl border border-border px-5 py-10 md:p-16 text-center"
         >
           {/* Background gradient */}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-gradient-from to-gradient-to opacity-5" />
@@ -22,29 +22,31 @@ export function CTASection() {
             Ready to test your own workflow?
           </h2>
           <p className="text-lg text-foreground-secondary mb-8 max-w-2xl mx-auto text-balance">
-            Start with a fictional customer request. Then use the local example to check a prompt and reply before connecting an AI model.
+            Test a reply, a text file and a proposed tool call with the free
+            local examples. Waymaker users can also sign in to review activity
+            for Cameron and other agents.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-center">
             <Link
               href="/docs/quick-start"
               className="btn-primary px-6 py-3 text-base group"
             >
-              Get Started
+              Test Guard locally
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/training"
+              href="https://go.waymaker.cx/settings/guardrails"
               className="btn-secondary px-6 py-3 text-base"
             >
-              Start Training
+              My Guardrails activity
             </Link>
             <Link
-              href="https://waymaker.cx"
+              href="https://agency.waymaker.cx/ai-guardrails"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary px-6 py-3 text-base"
             >
-              Waymaker Services
+              Get help with setup
             </Link>
           </div>
         </motion.div>

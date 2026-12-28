@@ -44,3 +44,13 @@ export { ANTHROPIC_MODELS } from './providers/anthropic.js';
 export { OPENAI_MODELS } from './providers/openai.js';
 export { GOOGLE_MODELS } from './providers/google.js';
 export { detectProvider } from './providers/index.js';
+
+// Opt-in checks for streams, text attachments and proposed tool calls.
+export { checkStream, checkAttachment, checkToolCall } from './channels.js';
+export type {
+  TextDecision,
+  ToolDecision,
+  ToolCall,
+  ToolPolicy,
+  TextAttachment,
+} from './channels.js';

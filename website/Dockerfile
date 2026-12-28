@@ -8,13 +8,14 @@ COPY packages/guard/tsconfig.json packages/guard/README.md packages/guard/.npmig
 COPY packages/guard/src ./src
 COPY website/app/playground/detection.ts ./playground/
 COPY website/app/playground/__tests__/playground.test.ts ./playground/__tests__/
-RUN npm exec -- vitest run --globals --maxWorkers=2 --minWorkers=1 src/guard.test.ts src/__tests__/guard.test.ts src/detectors/pii.test.ts src/proxy.redaction.test.ts playground/__tests__/playground.test.ts
+RUN npm exec -- vitest run --globals --maxWorkers=2 --minWorkers=1 src playground/__tests__/playground.test.ts
 RUN npm run build && mkdir /downloads && npm pack --ignore-scripts --pack-destination /downloads
 WORKDIR /consumer
 COPY website/app/docs/quick-start/example.mjs ./
 RUN npm init -y >/dev/null && npm install --ignore-scripts --no-audit --no-fund /downloads/*.tgz && \
     node --input-type=module -e "import {example} from './example.mjs'; process.stdout.write(example)" > check.mjs && \
-    node check.mjs && node -e "require('@waymakerai/aicofounder-guard').createGuard()" && \
+    node --input-type=module -e "import {channels} from './example.mjs'; process.stdout.write(channels)" > channels.mjs && \
+    node check.mjs && node channels.mjs && node -e "require('@waymakerai/aicofounder-guard').createGuard()" && \
     cd /downloads && sha256sum *.tgz > SHA256SUMS.txt
 
 FROM node:22-slim AS build
@@ -23,6 +24,8 @@ COPY website/package.json ./
 RUN npm install --no-fund --no-audit
 COPY website/. .
 COPY --from=guard /downloads/ ./public/downloads/
+# Preserve the exact published bytes for clients pinned to the first preview.
+RUN cd public/downloads && sha256sum -c waymakerai-aicofounder-guard-1.0.1-rc.1.tgz.sha256
 RUN npm run build
 
 FROM node:22-slim

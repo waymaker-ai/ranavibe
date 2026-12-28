@@ -1,6 +1,6 @@
 {
   "name": "@waymakerai/aicofounder-guard",
-  "version": "1.0.1-rc.1",
+  "version": "1.0.1-rc.2",
   "description": "Lightweight runtime guardrails for LLM APIs - PII, injection, cost, compliance in one import",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -12,7 +12,10 @@
       "require": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
@@ -33,5 +36,7 @@
     "directory": "packages/guard"
   },
   "homepage": "https://cofounder.cx",
-  "publishConfig": { "access": "public" }
+  "publishConfig": {
+    "access": "public"
+  }
 }
