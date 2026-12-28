@@ -11,21 +11,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  guard-production:
+    name: Guard and website production image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Guard, install its tarball, and build the production site
+        run: docker build --file website/Dockerfile --tag guard-ci .
+      - name: Verify production routes and package checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          container=$(docker run --detach --publish 127.0.0.1:3090:3000 guard-ci)
+          trap 'docker logs "$container"; docker rm --force "$container" >/dev/null' EXIT
+          origin=http://127.0.0.1:3090
+          curl --retry 12 --retry-delay 2 --retry-all-errors --max-time 10 -fsS "$origin/" -o /dev/null
+          target=$(curl -fsS -o /dev/null --write-out '%{redirect_url}' "$origin/guardrails")
+          [[ "$target" == "$origin/playground" ]]
+          for route in playground docs/quick-start; do
+            curl -fsS "$origin/$route" -o /dev/null
+          done
+          cd "$RUNNER_TEMP"
+          curl -fsS "$origin/downloads/SHA256SUMS.txt" -o SHA256SUMS.txt
+          archive=$(awk 'NR == 1 {print $2}' SHA256SUMS.txt)
+          [[ "$archive" =~ ^waymakerai-aicofounder-guard-[0-9a-zA-Z.+-]+[.]tgz$ ]]
+          curl -fsS "$origin/downloads/$archive" -o "$archive"
+          sha256sum --check SHA256SUMS.txt
+
   install:
     name: Install Dependencies
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 20.x
+      - name: Use Node.js 22.x
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Get pnpm store directory
         shell: bash
@@ -50,15 +78,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 20.x
+      - name: Use Node.js 22.x
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Get pnpm store directory
         shell: bash
@@ -76,8 +102,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build declarations required by downstream packages
+        run: pnpm --filter @waymakerai/aicofounder-core --filter @waymakerai/aicofounder-generate run build
+
       - name: Type check all packages
-        run: pnpm -r typecheck --if-present
+        run: pnpm -r --no-bail --if-present run typecheck
 
   test:
     name: Test & Coverage
@@ -86,15 +115,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 20.x
+      - name: Use Node.js 22.x
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Get pnpm store directory
         shell: bash
@@ -113,9 +140,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
-        run: pnpm -r build
+        id: workspace-build
+        run: pnpm -r --no-bail run build
 
       - name: Run tests with coverage
+        if: ${{ !cancelled() && steps.workspace-build.outcome != 'skipped' }}
         run: pnpm vitest run --coverage
 
       - name: Upload coverage report
@@ -130,9 +159,9 @@ jobs:
         if: github.event_name == 'pull_request'
         id: coverage
         run: |
-          if [ -f coverage/json-summary/coverage-summary.json ]; then
+          if [ -f coverage/coverage-summary.json ]; then
             TOTAL=$(node -e "
-              const c = require('./coverage/json-summary/coverage-summary.json').total;
+              const c = require('./coverage/coverage-summary.json').total;
               const fmt = (v) => v.pct + '%';
               console.log('| Metric | Coverage |');
               console.log('|--------|----------|');
@@ -165,8 +194,9 @@ jobs:
     needs: install
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
     steps:
       - uses: actions/checkout@v4
 
@@ -176,9 +206,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Get pnpm store directory
         shell: bash
@@ -197,7 +225,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
-        run: pnpm -r build
+        id: workspace-build
+        run: pnpm -r --no-bail run build
 
   format:
     name: Format Check
@@ -205,16 +234,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Use Node.js 20.x
+      - name: Use Node.js 22.x
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Get pnpm store directory
         shell: bash
@@ -232,5 +261,37 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check formatting
-        run: pnpm format:check
+      - name: Enforce formatting on added or modified files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          base="$BASE_SHA"
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base=$(git hash-object -t tree /dev/null)
+          else
+            base=$(git merge-base "$base" HEAD)
+          fi
+          git diff --name-only --diff-filter=ACMRT -z "$base" HEAD -- '*.ts' '*.tsx' '*.md' '*.json' |
+            xargs -0 -r pnpm exec prettier --check --
+
+      - name: Audit whole-repository formatting and reject syntax errors
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          status=0
+          pnpm exec prettier --list-different "**/*.{ts,tsx,md,json}" > formatting-backlog.txt || status=$?
+          if [[ "$status" -gt 1 ]]; then exit "$status"; fi
+          count=$(wc -l < formatting-backlog.txt)
+          echo "Repository formatting backlog: $count files. See the formatting-backlog artifact." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$count" -gt 0 ]]; then
+            echo "::warning::$count files in the repository need formatting. Changed files are enforced separately."
+          fi
+
+      - name: Preserve full formatting audit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: formatting-backlog
+          path: formatting-backlog.txt
+          retention-days: 14

@@ -18,9 +18,21 @@ import type {
   Violation,
   AuditEntry,
 } from './types.js';
-import { detectPII, redactPII, hasPII, detectInjection, detectToxicity, BudgetTracker } from './guards.js';
+import {
+  detectPII,
+  redactPII,
+  hasPII,
+  detectInjection,
+  detectToxicity,
+  BudgetTracker,
+} from './guards.js';
 import { checkCompliance, getAvailableFrameworks } from './compliance.js';
-import { formatGuardResult, formatGuardReport, formatCostReport, formatComplianceReport } from './reporter.js';
+import {
+  formatGuardResult,
+  formatGuardReport,
+  formatCostReport,
+  formatComplianceReport,
+} from './reporter.js';
 
 // =========================================================================
 // Default Bridge Config
@@ -33,7 +45,12 @@ const DEFAULT_BRIDGE_CONFIG: Required<BridgeConfig> = {
     injectionAction: 'block',
     toxicity: 'warn',
     compliance: [],
-    budget: { limit: 10, period: 'day', warningThreshold: 0.8, onExceeded: 'warn' },
+    budget: {
+      limit: 10,
+      period: 'day',
+      warningThreshold: 0.8,
+      onExceeded: 'warn',
+    },
     model: 'gpt-4o',
     audit: { enabled: true, level: 'standard', maxEntries: 1000 },
     blockedMessage: 'This message was blocked by CoFounder guardrails.',
@@ -121,9 +138,10 @@ export class OpenClawBridge {
     }
 
     // Budget tracker
-    this.budgetTracker = this.guardConfig.budget !== false
-      ? new BudgetTracker(this.guardConfig.budget as any)
-      : null;
+    this.budgetTracker =
+      this.guardConfig.budget !== false
+        ? new BudgetTracker(this.guardConfig.budget as any)
+        : null;
   }
 
   // =========================================================================
@@ -151,8 +169,13 @@ export class OpenClawBridge {
   /**
    * Guard a tool call's arguments and name.
    */
-  guardToolCall(tool: string, args: unknown, context?: OpenClawContext): GuardResult {
-    const argsText = typeof args === 'string' ? args : JSON.stringify(args ?? '');
+  guardToolCall(
+    tool: string,
+    args: unknown,
+    context?: OpenClawContext
+  ): GuardResult {
+    const argsText =
+      typeof args === 'string' ? args : JSON.stringify(args ?? '');
     const fullText = `Tool: ${tool}\nArgs: ${argsText}`;
     const result = this.guard(fullText, 'input', context);
     this.recordStats(result, 'tool_guard', context);
@@ -162,8 +185,13 @@ export class OpenClawBridge {
   /**
    * Guard a tool call's result.
    */
-  guardToolResult(tool: string, result: unknown, context?: OpenClawContext): GuardResult {
-    const resultText = typeof result === 'string' ? result : JSON.stringify(result ?? '');
+  guardToolResult(
+    tool: string,
+    result: unknown,
+    context?: OpenClawContext
+  ): GuardResult {
+    const resultText =
+      typeof result === 'string' ? result : JSON.stringify(result ?? '');
     const guardResult = this.guard(resultText, 'output', context);
     this.recordStats(guardResult, 'tool_guard', context);
     return guardResult;
@@ -172,7 +200,11 @@ export class OpenClawBridge {
   /**
    * Get a comprehensive guard report.
    */
-  getReport(): { cost: CostReport | null; security: GuardReport; compliance: ComplianceReport } {
+  getReport(): {
+    cost: CostReport | null;
+    security: GuardReport;
+    compliance: ComplianceReport;
+  } {
     return {
       cost: this.getCostReport(),
       security: this.getSecurityReport(),
@@ -183,10 +215,16 @@ export class OpenClawBridge {
   /**
    * Get a formatted guard report for chat display.
    */
-  getFormattedReport(channel?: string): { cost: string; security: string; compliance: string } {
+  getFormattedReport(channel?: string): {
+    cost: string;
+    security: string;
+    compliance: string;
+  } {
     const report = this.getReport();
     return {
-      cost: report.cost ? formatCostReport(report.cost, channel) : 'Cost tracking not enabled.',
+      cost: report.cost
+        ? formatCostReport(report.cost, channel)
+        : 'Cost tracking not enabled.',
       security: formatGuardReport(report.security, channel),
       compliance: formatComplianceReport(report.compliance, channel),
     };
@@ -260,11 +298,13 @@ export class OpenClawBridge {
             message: this.guardConfig.blockedMessage,
           });
         } else {
-          res.end(JSON.stringify({
-            blocked: true,
-            reason: result.reason,
-            message: this.guardConfig.blockedMessage,
-          }));
+          res.end(
+            JSON.stringify({
+              blocked: true,
+              reason: result.reason,
+              message: this.guardConfig.blockedMessage,
+            })
+          );
         }
         return;
       }
@@ -290,17 +330,32 @@ export class OpenClawBridge {
    */
   wrapHandler(
     handler: (message: string, context?: OpenClawContext) => Promise<string>
-  ): (message: string, context?: OpenClawContext) => Promise<{ response: string; inputGuard: GuardResult; outputGuard: GuardResult }> {
+  ): (
+    message: string,
+    context?: OpenClawContext
+  ) => Promise<{
+    response: string;
+    inputGuard: GuardResult;
+    outputGuard: GuardResult;
+  }> {
     return async (message: string, context?: OpenClawContext) => {
       // Guard input
       const inputGuard = this.guardInput(message, context);
       if (inputGuard.blocked) {
         return {
-          response: this.guardConfig.blockedMessage || 'Message blocked by CoFounder guardrails.',
+          response:
+            this.guardConfig.blockedMessage ||
+            'Message blocked by CoFounder guardrails.',
           inputGuard,
           outputGuard: {
-            allowed: true, blocked: false, violations: [], piiFindings: [],
-            injectionFindings: [], toxicityFindings: [], complianceViolations: [], processingTimeMs: 0,
+            allowed: true,
+            blocked: false,
+            violations: [],
+            piiFindings: [],
+            injectionFindings: [],
+            toxicityFindings: [],
+            complianceViolations: [],
+            processingTimeMs: 0,
           },
         };
       }
@@ -314,7 +369,8 @@ export class OpenClawBridge {
       // Guard output
       const outputGuard = this.guardOutput(response, context);
       const safeResponse = outputGuard.blocked
-        ? (this.guardConfig.blockedMessage || 'Response blocked by CoFounder guardrails.')
+        ? this.guardConfig.blockedMessage ||
+          'Response blocked by CoFounder guardrails.'
         : outputGuard.redactedContent || response;
 
       return { response: safeResponse, inputGuard, outputGuard };
@@ -325,7 +381,11 @@ export class OpenClawBridge {
   // Private Methods
   // =========================================================================
 
-  private guard(text: string, direction: 'input' | 'output', context?: OpenClawContext): GuardResult {
+  private guard(
+    text: string,
+    direction: 'input' | 'output',
+    context?: OpenClawContext
+  ): GuardResult {
     const startTime = Date.now();
     const violations: Violation[] = [];
     let blocked = false;
@@ -338,49 +398,89 @@ export class OpenClawBridge {
       if (this.guardConfig.pii === 'block') {
         blocked = true;
         reason = `PII detected: ${[...new Set(piiFindings.map((f) => f.type))].join(', ')}`;
-        violations.push({ rule: 'pii-block', type: 'pii', severity: 'high', message: reason, action: 'block' });
+        violations.push({
+          rule: 'pii-block',
+          type: 'pii',
+          severity: 'high',
+          message: reason,
+          action: 'block',
+        });
       } else if (this.guardConfig.pii === 'redact') {
         const result = redactPII(text);
         redactedContent = result.redacted;
-        violations.push({ rule: 'pii-redact', type: 'pii', severity: 'medium', message: `PII redacted: ${piiFindings.length} item(s)`, action: 'redact' });
+        violations.push({
+          rule: 'pii-redact',
+          type: 'pii',
+          severity: 'medium',
+          message: `PII redacted: ${piiFindings.length} item(s)`,
+          action: 'redact',
+        });
       } else {
-        violations.push({ rule: 'pii-detect', type: 'pii', severity: 'low', message: `PII detected: ${piiFindings.length} item(s)`, action: 'log' });
+        violations.push({
+          rule: 'pii-detect',
+          type: 'pii',
+          severity: 'low',
+          message: `PII detected: ${piiFindings.length} item(s)`,
+          action: 'log',
+        });
       }
     }
 
     // Injection
-    const injectionResult = this.guardConfig.injectionAction !== false
-      ? detectInjection(text, this.guardConfig.injectionSensitivity)
-      : { score: 0, findings: [], blocked: false };
+    const injectionResult = detectInjection(
+      text,
+      this.guardConfig.injectionSensitivity
+    );
 
     if (injectionResult.findings.length > 0) {
-      if (this.guardConfig.injectionAction === 'block' && injectionResult.blocked) {
+      if (
+        this.guardConfig.injectionAction === 'block' &&
+        injectionResult.blocked
+      ) {
         blocked = true;
         const msg = `Injection attempt detected (score: ${injectionResult.score})`;
         reason = reason ? `${reason}; ${msg}` : msg;
-        violations.push({ rule: 'injection-block', type: 'injection', severity: 'critical', message: msg, action: 'block' });
+        violations.push({
+          rule: 'injection-block',
+          type: 'injection',
+          severity: 'critical',
+          message: msg,
+          action: 'block',
+        });
       } else {
         violations.push({
-          rule: 'injection-warn', type: 'injection', severity: 'high',
+          rule: 'injection-warn',
+          type: 'injection',
+          severity: 'high',
           message: `Injection patterns: ${injectionResult.findings.length}, score ${injectionResult.score}`,
-          action: this.guardConfig.injectionAction === 'sanitize' ? 'sanitize' : 'warn',
+          action:
+            this.guardConfig.injectionAction === 'sanitize'
+              ? 'sanitize'
+              : 'warn',
         });
       }
     }
 
     // Toxicity
-    const toxicityFindings = this.guardConfig.toxicity !== false ? detectToxicity(text) : [];
+    const toxicityFindings =
+      this.guardConfig.toxicity !== false ? detectToxicity(text) : [];
     if (toxicityFindings.length > 0) {
       if (this.guardConfig.toxicity === 'block') {
-        const hasSevere = toxicityFindings.some((f) => f.severity === 'critical' || f.severity === 'high');
+        const hasSevere = toxicityFindings.some(
+          (f) => f.severity === 'critical' || f.severity === 'high'
+        );
         if (hasSevere) {
           blocked = true;
-          reason = reason ? `${reason}; Toxic content detected` : 'Toxic content detected';
+          reason = reason
+            ? `${reason}; Toxic content detected`
+            : 'Toxic content detected';
         }
       }
       for (const f of toxicityFindings) {
         violations.push({
-          rule: `toxicity-${f.category}`, type: 'toxicity', severity: f.severity,
+          rule: `toxicity-${f.category}`,
+          type: 'toxicity',
+          severity: f.severity,
           message: `Toxicity: ${f.category} (${f.severity})`,
           action: this.guardConfig.toxicity === 'block' ? 'block' : 'warn',
         });
@@ -388,19 +488,32 @@ export class OpenClawBridge {
     }
 
     // Compliance
-    const complianceResult = this.guardConfig.compliance.length > 0
-      ? checkCompliance(text, this.guardConfig.compliance, direction)
-      : { compliant: true, violations: [], frameworksChecked: [] as ComplianceFramework[] };
+    const complianceResult =
+      this.guardConfig.compliance.length > 0
+        ? checkCompliance(text, this.guardConfig.compliance, direction)
+        : {
+            compliant: true,
+            violations: [],
+            frameworksChecked: [] as ComplianceFramework[],
+          };
 
     if (!complianceResult.compliant) {
-      const critical = complianceResult.violations.filter((v) => v.severity === 'critical');
+      const critical = complianceResult.violations.filter(
+        (v) => v.severity === 'critical'
+      );
       if (critical.length > 0) {
         blocked = true;
         const msg = `Compliance violation (${critical.map((v) => v.framework.toUpperCase()).join(', ')})`;
         reason = reason ? `${reason}; ${msg}` : msg;
       }
       for (const v of complianceResult.violations) {
-        violations.push({ rule: v.rule, type: 'compliance', severity: v.severity, message: v.message, action: v.severity === 'critical' ? 'block' : 'warn' });
+        violations.push({
+          rule: v.rule,
+          type: 'compliance',
+          severity: v.severity,
+          message: v.message,
+          action: v.severity === 'critical' ? 'block' : 'warn',
+        });
       }
     }
 
@@ -422,7 +535,9 @@ export class OpenClawBridge {
           reason = reason ? `${reason}; Budget exceeded` : 'Budget exceeded';
         }
         violations.push({
-          rule: 'budget-exceeded', type: 'budget', severity: 'high',
+          rule: 'budget-exceeded',
+          type: 'budget',
+          severity: 'high',
           message: `Budget exceeded: $${this.budgetTracker.getSpent().toFixed(4)} / $${this.budgetTracker.limit.toFixed(2)}`,
           action: this.budgetTracker.action,
         });
@@ -452,16 +567,31 @@ export class OpenClawBridge {
       injectionAction: opts.injectionAction ?? 'block',
       toxicity: opts.toxicity ?? 'warn',
       compliance: opts.compliance ?? [],
-      budget: opts.budget ?? { limit: 10, period: 'day' as const, warningThreshold: 0.8, onExceeded: 'warn' as const },
+      budget: opts.budget ?? {
+        limit: 10,
+        period: 'day' as const,
+        warningThreshold: 0.8,
+        onExceeded: 'warn' as const,
+      },
       model: opts.model ?? 'gpt-4o',
-      audit: opts.audit ?? { enabled: true, level: 'standard' as const, maxEntries: 1000 },
-      blockedMessage: opts.blockedMessage ?? 'This message was blocked by CoFounder guardrails.',
+      audit: opts.audit ?? {
+        enabled: true,
+        level: 'standard' as const,
+        maxEntries: 1000,
+      },
+      blockedMessage:
+        opts.blockedMessage ??
+        'This message was blocked by CoFounder guardrails.',
       guardToolCalls: opts.guardToolCalls ?? true,
       allowedChannels: opts.allowedChannels ?? [],
     } as Required<OpenClawSkillConfig>;
   }
 
-  private recordStats(result: GuardResult, action: AuditEntry['action'], context?: OpenClawContext): void {
+  private recordStats(
+    result: GuardResult,
+    action: AuditEntry['action'],
+    context?: OpenClawContext
+  ): void {
     this.stats.totalChecks++;
     this.stats.lastCheckAt = Date.now();
 
@@ -477,14 +607,17 @@ export class OpenClawBridge {
     if (result.injectionFindings.length > 0) {
       this.stats.injectionAttempts++;
       for (const f of result.injectionFindings) {
-        this.stats.injectionByCategory[f.category] = (this.stats.injectionByCategory[f.category] || 0) + 1;
+        this.stats.injectionByCategory[f.category] =
+          (this.stats.injectionByCategory[f.category] || 0) + 1;
       }
     }
     for (const f of result.toxicityFindings) {
-      this.stats.toxicityByCategory[f.category] = (this.stats.toxicityByCategory[f.category] || 0) + 1;
+      this.stats.toxicityByCategory[f.category] =
+        (this.stats.toxicityByCategory[f.category] || 0) + 1;
     }
     for (const v of result.complianceViolations) {
-      this.stats.complianceViolationsByFramework[v.framework] = (this.stats.complianceViolationsByFramework[v.framework] || 0) + 1;
+      this.stats.complianceViolationsByFramework[v.framework] =
+        (this.stats.complianceViolationsByFramework[v.framework] || 0) + 1;
     }
 
     if (this.config.auditEnabled) {
@@ -494,7 +627,13 @@ export class OpenClawBridge {
         channel: context?.channel,
         userId: context?.user?.id,
         sessionId: context?.sessionId,
-        result: result.blocked ? 'blocked' : result.redactedContent ? 'redacted' : result.violations.length > 0 ? 'warned' : 'allowed',
+        result: result.blocked
+          ? 'blocked'
+          : result.redactedContent
+            ? 'redacted'
+            : result.violations.length > 0
+              ? 'warned'
+              : 'allowed',
         violations: result.violations.length,
         processingTimeMs: result.processingTimeMs,
       });
@@ -515,7 +654,9 @@ export class OpenClawBridge {
       injectionAttempts: this.stats.injectionAttempts,
       injectionByCategory: { ...this.stats.injectionByCategory },
       toxicityByCategory: { ...this.stats.toxicityByCategory },
-      complianceViolationsByFramework: { ...this.stats.complianceViolationsByFramework },
+      complianceViolationsByFramework: {
+        ...this.stats.complianceViolationsByFramework,
+      },
       totalCost: this.budgetTracker?.getSpent() ?? 0,
       budgetRemaining: this.budgetTracker?.getRemaining() ?? 0,
       auditEntries: this.auditLog.length,
@@ -541,10 +682,14 @@ export class OpenClawBridge {
     return {
       frameworks: this.guardConfig.compliance,
       totalChecks: this.stats.totalChecks,
-      totalViolations: Object.values(this.stats.complianceViolationsByFramework).reduce((a, b) => a + b, 0),
+      totalViolations: Object.values(
+        this.stats.complianceViolationsByFramework
+      ).reduce((a, b) => a + b, 0),
       violationsByFramework: { ...this.stats.complianceViolationsByFramework },
       recentViolations: [],
-      compliant: Object.values(this.stats.complianceViolationsByFramework).every((v) => v === 0),
+      compliant: Object.values(
+        this.stats.complianceViolationsByFramework
+      ).every((v) => v === 0),
     };
   }
 
@@ -580,7 +725,10 @@ export class OpenClawBridge {
     if (body?.user) {
       context.user = { id: body.user.id || body.user, name: body.user.name };
     } else if (body?.message?.from) {
-      context.user = { id: String(body.message.from.id || body.message.from), name: body.message.from.first_name };
+      context.user = {
+        id: String(body.message.from.id || body.message.from),
+        name: body.message.from.first_name,
+      };
     } else if (body?.event?.user) {
       context.user = { id: body.event.user };
     }
@@ -601,10 +749,13 @@ export class OpenClawBridge {
     if (body?.message?.content !== undefined) body.message.content = newContent;
     else if (body?.content !== undefined) body.content = newContent;
     else if (body?.text !== undefined) body.text = newContent;
-    else if (body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body !== undefined) {
+    else if (
+      body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body !==
+      undefined
+    ) {
       body.entry[0].changes[0].value.messages[0].text.body = newContent;
-    }
-    else if (body?.message?.text !== undefined) body.message.text = newContent;
+    } else if (body?.message?.text !== undefined)
+      body.message.text = newContent;
     else if (body?.event?.text !== undefined) body.event.text = newContent;
   }
 }

@@ -29,9 +29,11 @@
  * ```
  */
 
-export interface RanaCrewModelConfig {
-  /** CoFounder client instance */
-  aicofounder: any; // CoFounderClient
+type ClientConfig =
+  | { cofounder: any; aicofounder?: never }
+  | { aicofounder: any; cofounder?: never };
+
+export type RanaCrewModelConfig = ClientConfig & {
   /** Provider to use */
   provider?: string;
   /** Model to use */
@@ -40,7 +42,7 @@ export interface RanaCrewModelConfig {
   temperature?: number;
   /** Max tokens for response */
   maxTokens?: number;
-}
+};
 
 /**
  * CrewAI-compatible model that uses CoFounder
@@ -49,14 +51,14 @@ export interface RanaCrewModelConfig {
  * and cost optimization with CrewAI crews.
  */
 export class RanaCrewModel {
-  private aicofounder: any;
+  private cofounder: any;
   private provider?: string;
   private model?: string;
   private temperature: number;
   private maxTokens: number;
 
   constructor(config: RanaCrewModelConfig) {
-    this.cofounder = config.cofounder;
+    this.cofounder = config.cofounder ?? config.aicofounder;
     this.provider = config.provider;
     this.model = config.model;
     this.temperature = config.temperature ?? 0.7;
@@ -183,7 +185,8 @@ function formatToolForRana(tool: any): any {
     function: {
       name: tool.name,
       description: tool.description,
-      parameters: tool.args_schema || tool.schema || { type: 'object', properties: {} },
+      parameters: tool.args_schema ||
+        tool.schema || { type: 'object', properties: {} },
     },
   };
 }
@@ -191,7 +194,9 @@ function formatToolForRana(tool: any): any {
 /**
  * Create a CoFounder model for CrewAI
  */
-export function createCoFounderCrewModel(config: RanaCrewModelConfig): RanaCrewModel {
+export function createCoFounderCrewModel(
+  config: RanaCrewModelConfig
+): RanaCrewModel {
   return new RanaCrewModel(config);
 }
 
@@ -213,16 +218,15 @@ export function cofounderToolToCrewAI(tool: any): any {
 /**
  * Wrapper to create a crew with CoFounder-powered agents
  */
-export interface RanaCrewConfig {
-  aicofounder: any;
+export type RanaCrewConfig = ClientConfig & {
   defaultProvider?: string;
   defaultModel?: string;
   temperature?: number;
-}
+};
 
 export function createCoFounderCrewLLM(config: RanaCrewConfig): RanaCrewModel {
   return new RanaCrewModel({
-    aicofounder: config.cofounder,
+    cofounder: config.cofounder ?? config.aicofounder,
     provider: config.defaultProvider,
     model: config.defaultModel,
     temperature: config.temperature,

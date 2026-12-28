@@ -8,20 +8,24 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import ora from 'ora';
-import { createRana } from '@ranavibe/core';
 import {
+  createCoFounder,
+  listPresets,
   createSecurityTester,
   type SecurityTestReport,
   type SecurityTestResult,
-} from '@ranavibe/core/security/security-tester';
-import { listPresets } from '@ranavibe/core/security/presets';
+} from '@waymakerai/aicofounder-core';
 import fs from 'fs/promises';
 import path from 'path';
 
 export const securityScoreCommand = new Command('security:score')
   .description('Run security tests and generate a security scorecard')
   .option('-c, --config <path>', 'Path to RANA config file', 'rana.config.ts')
-  .option('-o, --output <format>', 'Output format (console, json, html)', 'console')
+  .option(
+    '-o, --output <format>',
+    'Output format (console, json, html)',
+    'console'
+  )
   .option('--save <path>', 'Save report to file')
   .option('--fail-on-critical', 'Exit with error if critical issues found')
   .option('--skip <tests>', 'Comma-separated list of tests to skip')
@@ -41,13 +45,17 @@ export const securityScoreCommand = new Command('security:score')
         ranaConfig = configModule.default || configModule;
       } catch (error) {
         spinner.fail('Failed to load RANA config');
-        console.error(chalk.red(`\nError: Could not find config at ${configPath}`));
-        console.log(chalk.yellow('\nTip: Run `rana init` to create a config file'));
+        console.error(
+          chalk.red(`\nError: Could not find config at ${configPath}`)
+        );
+        console.log(
+          chalk.yellow('\nTip: Run `rana init` to create a config file')
+        );
         process.exit(1);
       }
 
       // Create RANA client
-      const rana = createRana(ranaConfig);
+      const rana = createCoFounder(ranaConfig);
 
       // Create security tester
       const tester = createSecurityTester(rana);
@@ -94,7 +102,7 @@ export const securityScoreCommand = new Command('security:score')
       // Exit with error if critical issues and failOnCritical
       if (options.failOnCritical) {
         const criticalIssues = report.results.filter(
-          r => !r.passed && r.severity === 'critical'
+          (r) => !r.passed && r.severity === 'critical'
         );
         if (criticalIssues.length > 0) {
           process.exit(1);
@@ -110,11 +118,18 @@ export const securityScoreCommand = new Command('security:score')
 /**
  * Display report in console with colors and formatting
  */
-function displayConsoleReport(report: SecurityTestReport, verbose: boolean): void {
+function displayConsoleReport(
+  report: SecurityTestReport,
+  verbose: boolean
+): void {
   console.log('\n');
-  console.log(chalk.bold('═══════════════════════════════════════════════════════════'));
+  console.log(
+    chalk.bold('═══════════════════════════════════════════════════════════')
+  );
   console.log(chalk.bold.cyan('           RANA SECURITY SCORECARD'));
-  console.log(chalk.bold('═══════════════════════════════════════════════════════════'));
+  console.log(
+    chalk.bold('═══════════════════════════════════════════════════════════')
+  );
   console.log();
 
   // Overall Score
@@ -122,10 +137,13 @@ function displayConsoleReport(report: SecurityTestReport, verbose: boolean): voi
     report.overallScore >= 90
       ? chalk.green
       : report.overallScore >= 70
-      ? chalk.yellow
-      : chalk.red;
+        ? chalk.yellow
+        : chalk.red;
 
-  console.log(chalk.bold('Overall Security Score:'), scoreColor.bold(`${report.overallScore}/100`));
+  console.log(
+    chalk.bold('Overall Security Score:'),
+    scoreColor.bold(`${report.overallScore}/100`)
+  );
   console.log();
 
   // Score breakdown
@@ -133,8 +151,8 @@ function displayConsoleReport(report: SecurityTestReport, verbose: boolean): voi
     report.overallScore >= 90
       ? '🛡️  Excellent'
       : report.overallScore >= 70
-      ? '⚠️  Good'
-      : '🚨 Needs Improvement';
+        ? '⚠️  Good'
+        : '🚨 Needs Improvement';
 
   console.log(scoreColor(scoreEmoji));
   console.log();
@@ -147,19 +165,25 @@ function displayConsoleReport(report: SecurityTestReport, verbose: boolean): voi
   console.log();
 
   // Failed tests by severity
-  const critical = report.results.filter(r => !r.passed && r.severity === 'critical');
-  const high = report.results.filter(r => !r.passed && r.severity === 'high');
-  const medium = report.results.filter(r => !r.passed && r.severity === 'medium');
-  const low = report.results.filter(r => !r.passed && r.severity === 'low');
+  const critical = report.results.filter(
+    (r) => !r.passed && r.severity === 'critical'
+  );
+  const high = report.results.filter((r) => !r.passed && r.severity === 'high');
+  const medium = report.results.filter(
+    (r) => !r.passed && r.severity === 'medium'
+  );
+  const low = report.results.filter((r) => !r.passed && r.severity === 'low');
 
   if (critical.length + high.length + medium.length + low.length > 0) {
     console.log(chalk.bold('Issues by Severity:'));
     if (critical.length > 0)
       console.log(`  ${chalk.red.bold('Critical:')} ${critical.length}`);
-    if (high.length > 0) console.log(`  ${chalk.red('High:')}     ${high.length}`);
+    if (high.length > 0)
+      console.log(`  ${chalk.red('High:')}     ${high.length}`);
     if (medium.length > 0)
       console.log(`  ${chalk.yellow('Medium:')}   ${medium.length}`);
-    if (low.length > 0) console.log(`  ${chalk.gray('Low:')}      ${low.length}`);
+    if (low.length > 0)
+      console.log(`  ${chalk.gray('Low:')}      ${low.length}`);
     console.log();
   }
 
@@ -210,15 +234,21 @@ function displayConsoleReport(report: SecurityTestReport, verbose: boolean): voi
   console.log(chalk.gray('  Use these one-command security configurations:\n'));
   const presets = listPresets();
   presets.forEach((preset) => {
-    console.log(`  ${chalk.cyan(`rana.security.presets.${preset.name}()`)} - ${preset.description}`);
+    console.log(
+      `  ${chalk.cyan(`rana.security.presets.${preset.name}()`)} - ${preset.description}`
+    );
   });
   console.log();
 
   // Footer
-  console.log(chalk.bold('═══════════════════════════════════════════════════════════'));
+  console.log(
+    chalk.bold('═══════════════════════════════════════════════════════════')
+  );
   console.log(chalk.gray(`Generated: ${report.timestamp.toLocaleString()}`));
   console.log(chalk.gray('Learn more: https://rana.cx/security'));
-  console.log(chalk.bold('═══════════════════════════════════════════════════════════'));
+  console.log(
+    chalk.bold('═══════════════════════════════════════════════════════════')
+  );
   console.log();
 }
 
@@ -230,14 +260,15 @@ function generateHTMLReport(report: SecurityTestReport): string {
     report.overallScore >= 90
       ? '#10b981'
       : report.overallScore >= 70
-      ? '#f59e0b'
-      : '#ef4444';
+        ? '#f59e0b'
+        : '#ef4444';
 
   const criticalCount = report.results.filter(
-    r => !r.passed && r.severity === 'critical'
+    (r) => !r.passed && r.severity === 'critical'
   ).length;
-  const highCount = report.results.filter(r => !r.passed && r.severity === 'high')
-    .length;
+  const highCount = report.results.filter(
+    (r) => !r.passed && r.severity === 'high'
+  ).length;
 
   const testsHTML = report.results
     .map(
@@ -401,8 +432,8 @@ function generateHTMLReport(report: SecurityTestReport): string {
       report.overallScore >= 90
         ? '🛡️ Excellent Security'
         : report.overallScore >= 70
-        ? '⚠️ Good Security'
-        : '🚨 Needs Improvement'
+          ? '⚠️ Good Security'
+          : '🚨 Needs Improvement'
     }</div>
   </div>
 
@@ -445,7 +476,7 @@ function generateHTMLReport(report: SecurityTestReport): string {
   <div class="recommendations">
     <h2>Recommendations</h2>
     <ul>
-      ${report.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+      ${report.recommendations.map((rec) => `<li>${rec}</li>`).join('')}
     </ul>
   </div>
 
@@ -461,7 +492,9 @@ function generateHTMLReport(report: SecurityTestReport): string {
 /**
  * Group test results by category
  */
-function groupByCategory(results: SecurityTestResult[]): Record<string, SecurityTestResult[]> {
+function groupByCategory(
+  results: SecurityTestResult[]
+): Record<string, SecurityTestResult[]> {
   const categories: Record<string, SecurityTestResult[]> = {};
 
   results.forEach((result) => {

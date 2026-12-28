@@ -58,7 +58,9 @@ console.log(`  Max: ${latencyStats.max}ms`);
 // Get provider health
 const anthropicHealth = monitor.getProviderHealth('anthropic', '5min');
 console.log('\nAnthropic Health:');
-console.log(`  Success Rate: ${((anthropicHealth.successCount / anthropicHealth.totalRequests) * 100).toFixed(2)}%`);
+console.log(
+  `  Success Rate: ${((anthropicHealth.successCount / anthropicHealth.totalRequests) * 100).toFixed(2)}%`
+);
 console.log(`  Error Rate: ${anthropicHealth.errorRate.toFixed(2)}%`);
 console.log(`  Avg Cost: $${anthropicHealth.avgCost.toFixed(4)}`);
 console.log(`  Circuit Breaker: ${anthropicHealth.circuitBreaker.state}`);
@@ -94,7 +96,9 @@ const monitorWithAlerts = createPerformanceMonitor({
       window: '5min',
       enabled: true,
       onAlert: (value, threshold, window) => {
-        console.log(`⚠️  ALERT: P95 latency ${value}ms exceeds ${threshold}ms over ${window}`);
+        console.log(
+          `⚠️  ALERT: P95 latency ${value}ms exceeds ${threshold}ms over ${window}`
+        );
       },
     },
     {
@@ -103,7 +107,9 @@ const monitorWithAlerts = createPerformanceMonitor({
       window: '5min',
       enabled: true,
       onAlert: (value, threshold, window) => {
-        console.log(`⚠️  ALERT: Error rate ${value.toFixed(2)}% exceeds ${threshold}% over ${window}`);
+        console.log(
+          `⚠️  ALERT: Error rate ${value.toFixed(2)}% exceeds ${threshold}% over ${window}`
+        );
       },
     },
     {
@@ -112,7 +118,9 @@ const monitorWithAlerts = createPerformanceMonitor({
       window: '1hour',
       enabled: true,
       onAlert: (value, threshold, window) => {
-        console.log(`⚠️  ALERT: Cost $${value.toFixed(2)} exceeds $${threshold} over ${window}`);
+        console.log(
+          `⚠️  ALERT: Cost $${value.toFixed(2)} exceeds $${threshold} over ${window}`
+        );
       },
     },
   ],
@@ -138,7 +146,9 @@ for (const [provider, metrics] of Object.entries(providerMetrics)) {
   console.log(`\n${provider}:`);
   console.log(`  Circuit State: ${metrics.circuitBreaker.state}`);
   console.log(`  Open Count: ${metrics.circuitBreaker.openCount}`);
-  console.log(`  Failure Rate: ${metrics.circuitBreaker.failureRate.toFixed(2)}%`);
+  console.log(
+    `  Failure Rate: ${metrics.circuitBreaker.failureRate.toFixed(2)}%`
+  );
 }
 
 // ============================================================================
@@ -189,7 +199,9 @@ async function monitoredChat(provider: LLMProvider, message: string) {
   let error: string | undefined;
 
   try {
-    const response = await cofounder.provider(provider).chat(message);
+    const response = await cofounder
+      .provider(provider)
+      .chat([{ role: 'user', content: message }]);
     success = true;
     cost = response.cost.total_cost;
 
@@ -235,7 +247,9 @@ async function example() {
     const report = clientMonitor.getPerformanceReport('5min');
     console.log('\nPerformance Report:');
     console.log(`  P95 Latency: ${report.latency.p95}ms`);
-    console.log(`  Success Rate: ${((1 - report.errorRate / 100) * 100).toFixed(2)}%`);
+    console.log(
+      `  Success Rate: ${((1 - report.errorRate / 100) * 100).toFixed(2)}%`
+    );
     console.log(`  Total Cost: $${report.totalCost.toFixed(4)}`);
   } catch (error) {
     console.error('Error:', error);
@@ -253,7 +267,9 @@ const realtimeMonitor = createPerformanceMonitor({
 // Listen to request events
 realtimeMonitor.on('request', (record) => {
   if (record.success) {
-    console.log(`✓ ${record.provider} - ${record.latency}ms - $${record.cost.toFixed(4)}`);
+    console.log(
+      `✓ ${record.provider} - ${record.latency}ms - $${record.cost.toFixed(4)}`
+    );
   } else {
     console.log(`✗ ${record.provider} - ${record.error}`);
   }

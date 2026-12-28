@@ -12,13 +12,27 @@ import * as os from 'node:os';
 
 vi.mock('commander', () => {
   class Command {
-    name() { return this; }
-    version() { return this; }
-    description() { return this; }
-    argument() { return this; }
-    option() { return this; }
-    action() { return this; }
-    parse() { return this; }
+    name() {
+      return this;
+    }
+    version() {
+      return this;
+    }
+    description() {
+      return this;
+    }
+    argument() {
+      return this;
+    }
+    option() {
+      return this;
+    }
+    action() {
+      return this;
+    }
+    parse() {
+      return this;
+    }
   }
   return { Command };
 });
@@ -233,7 +247,7 @@ describe('generateCoFounderConfig', () => {
   it('should contain approved models list', () => {
     const config = generateCoFounderConfig('chatbot');
     expect(config).toContain('gpt-4o');
-    expect(config).toContain('claude-3-5-sonnet');
+    expect(config).toContain('    - claude-sonnet-4-5-20250929');
   });
 
   it('should set fail-on to high', () => {
@@ -352,7 +366,9 @@ describe('generateAgentSource', () => {
   });
 
   it('should use claude model', () => {
-    expect(generateAgentSource()).toContain('claude-3-5-sonnet');
+    const model = 'claude-sonnet-4-5-20250929';
+    expect(generateAgentSource()).toContain(`model: '${model}'`);
+    expect(generateCoFounderConfig('agent')).toContain(`    - ${model}`);
   });
 });
 
@@ -396,38 +412,66 @@ describe('scaffoldProject', () => {
 
   it('should create project for agent template', () => {
     const projectPath = path.join(tmpDir, 'agent-app');
-    scaffoldProject(projectPath, makeOptions({ projectName: 'agent-app', template: 'agent' }));
+    scaffoldProject(
+      projectPath,
+      makeOptions({ projectName: 'agent-app', template: 'agent' })
+    );
 
     expect(fs.existsSync(path.join(projectPath, 'src', 'index.ts'))).toBe(true);
-    const source = fs.readFileSync(path.join(projectPath, 'src', 'index.ts'), 'utf-8');
+    const source = fs.readFileSync(
+      path.join(projectPath, 'src', 'index.ts'),
+      'utf-8'
+    );
     expect(source).toContain('@anthropic-ai/sdk');
   });
 
   it('should create project for api-guard template', () => {
     const projectPath = path.join(tmpDir, 'api-app');
-    scaffoldProject(projectPath, makeOptions({ projectName: 'api-app', template: 'api-guard' }));
+    scaffoldProject(
+      projectPath,
+      makeOptions({ projectName: 'api-app', template: 'api-guard' })
+    );
 
     expect(fs.existsSync(path.join(projectPath, 'src', 'index.ts'))).toBe(true);
-    const source = fs.readFileSync(path.join(projectPath, 'src', 'index.ts'), 'utf-8');
+    const source = fs.readFileSync(
+      path.join(projectPath, 'src', 'index.ts'),
+      'utf-8'
+    );
     expect(source).toContain('express');
     expect(source).toContain('guardrailsMiddleware');
   });
 
   it('should create project for full-stack template', () => {
     const projectPath = path.join(tmpDir, 'fullstack-app');
-    scaffoldProject(projectPath, makeOptions({ projectName: 'fullstack-app', template: 'full-stack' }));
+    scaffoldProject(
+      projectPath,
+      makeOptions({ projectName: 'fullstack-app', template: 'full-stack' })
+    );
 
-    expect(fs.existsSync(path.join(projectPath, 'src', 'app', 'layout.tsx'))).toBe(true);
-    expect(fs.existsSync(path.join(projectPath, 'src', 'app', 'page.tsx'))).toBe(true);
-    expect(fs.existsSync(path.join(projectPath, 'src', 'app', 'api', 'chat', 'route.ts'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(projectPath, 'src', 'app', 'layout.tsx'))
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.join(projectPath, 'src', 'app', 'page.tsx'))
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(projectPath, 'src', 'app', 'api', 'chat', 'route.ts')
+      )
+    ).toBe(true);
     expect(fs.existsSync(path.join(projectPath, 'next.config.js'))).toBe(true);
   });
 
   it('should write correct package name in package.json', () => {
     const projectPath = path.join(tmpDir, 'named-app');
-    scaffoldProject(projectPath, makeOptions({ projectName: 'my-special-app', template: 'chatbot' }));
+    scaffoldProject(
+      projectPath,
+      makeOptions({ projectName: 'my-special-app', template: 'chatbot' })
+    );
 
-    const pkg = JSON.parse(fs.readFileSync(path.join(projectPath, 'package.json'), 'utf-8'));
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(projectPath, 'package.json'), 'utf-8')
+    );
     expect(pkg.name).toBe('my-special-app');
   });
 
@@ -436,7 +480,10 @@ describe('scaffoldProject', () => {
       const projectPath = path.join(tmpDir, `guard-test-${template}`);
       scaffoldProject(projectPath, makeOptions({ template }));
 
-      const source = fs.readFileSync(path.join(projectPath, 'src', 'index.ts'), 'utf-8');
+      const source = fs.readFileSync(
+        path.join(projectPath, 'src', 'index.ts'),
+        'utf-8'
+      );
       expect(source).toContain('guard');
     }
   });
@@ -445,7 +492,9 @@ describe('scaffoldProject', () => {
     const projectPath = path.join(tmpDir, 'nested-test');
     scaffoldProject(projectPath, makeOptions({ template: 'full-stack' }));
 
-    expect(fs.existsSync(path.join(projectPath, 'src', 'app', 'api', 'chat'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(projectPath, 'src', 'app', 'api', 'chat'))
+    ).toBe(true);
   });
 });
 
@@ -457,7 +506,10 @@ describe('generateFullStackFiles', () => {
     mkdirp(projectPath);
     generateFullStackFiles(projectPath);
 
-    const layout = fs.readFileSync(path.join(projectPath, 'src', 'app', 'layout.tsx'), 'utf-8');
+    const layout = fs.readFileSync(
+      path.join(projectPath, 'src', 'app', 'layout.tsx'),
+      'utf-8'
+    );
     expect(layout).toContain('CoFounderProvider');
   });
 
@@ -466,7 +518,10 @@ describe('generateFullStackFiles', () => {
     mkdirp(projectPath);
     generateFullStackFiles(projectPath);
 
-    const page = fs.readFileSync(path.join(projectPath, 'src', 'app', 'page.tsx'), 'utf-8');
+    const page = fs.readFileSync(
+      path.join(projectPath, 'src', 'app', 'page.tsx'),
+      'utf-8'
+    );
     expect(page).toContain('useCoFounder');
   });
 
@@ -475,7 +530,10 @@ describe('generateFullStackFiles', () => {
     mkdirp(projectPath);
     generateFullStackFiles(projectPath);
 
-    const route = fs.readFileSync(path.join(projectPath, 'src', 'app', 'api', 'chat', 'route.ts'), 'utf-8');
+    const route = fs.readFileSync(
+      path.join(projectPath, 'src', 'app', 'api', 'chat', 'route.ts'),
+      'utf-8'
+    );
     expect(route).toContain('guard.check');
     expect(route).toContain('NextResponse');
   });
@@ -494,10 +552,16 @@ describe('Edge Cases', () => {
     const projectPath = path.join(tmpDir, 'json-test');
     scaffoldProject(projectPath, makeOptions());
 
-    const pkgRaw = fs.readFileSync(path.join(projectPath, 'package.json'), 'utf-8');
+    const pkgRaw = fs.readFileSync(
+      path.join(projectPath, 'package.json'),
+      'utf-8'
+    );
     expect(() => JSON.parse(pkgRaw)).not.toThrow();
 
-    const tscRaw = fs.readFileSync(path.join(projectPath, 'tsconfig.json'), 'utf-8');
+    const tscRaw = fs.readFileSync(
+      path.join(projectPath, 'tsconfig.json'),
+      'utf-8'
+    );
     expect(() => JSON.parse(tscRaw)).not.toThrow();
   });
 
@@ -505,7 +569,11 @@ describe('Edge Cases', () => {
     const projectPath = path.join(tmpDir, 'fs-no-index');
     scaffoldProject(projectPath, makeOptions({ template: 'full-stack' }));
 
-    expect(fs.existsSync(path.join(projectPath, 'src', 'index.ts'))).toBe(false);
-    expect(fs.existsSync(path.join(projectPath, 'src', 'app', 'page.tsx'))).toBe(true);
+    expect(fs.existsSync(path.join(projectPath, 'src', 'index.ts'))).toBe(
+      false
+    );
+    expect(
+      fs.existsSync(path.join(projectPath, 'src', 'app', 'page.tsx'))
+    ).toBe(true);
   });
 });

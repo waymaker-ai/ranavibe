@@ -4,7 +4,11 @@
  */
 
 // Re-export CoFounderClient type for convenience
-export type { CoFounderClient, RanaChatRequest, RanaChatResponse } from '@waymakerai/aicofounder-core';
+export type {
+  CoFounderClient,
+  RanaChatRequest,
+  RanaChatResponse,
+} from '@waymakerai/aicofounder-core';
 
 /**
  * User identity for authentication and authorization
@@ -187,6 +191,8 @@ export interface AgentUsage {
 export interface AgentContext {
   /** CoFounder client for LLM calls */
   aicofounder: any; // CoFounderClient - using any to avoid circular deps
+  /** Legacy name used by older runners. */
+  cofounder?: AgentContext['aicofounder'];
   /** Optional RAG client */
   rag?: any; // RAGClient
   /** Available tools */

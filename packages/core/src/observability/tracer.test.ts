@@ -2,7 +2,7 @@
  * Unit tests for the CoFounder Tracer
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   Tracer,
   createTracer,
@@ -58,16 +58,16 @@ describe('Tracer', () => {
       expect(span.errorStack).toBeDefined();
     });
 
-    it('should calculate duration correctly', (done) => {
-      const span = tracer.startTrace('test_operation');
-
-      setTimeout(() => {
+    it('should calculate duration correctly', () => {
+      vi.useFakeTimers();
+      try {
+        const span = tracer.startTrace('test_operation');
+        vi.advanceTimersByTime(50);
         tracer.endSpan(span, 'success');
-
-        expect(span.duration).toBeGreaterThanOrEqual(50);
-        expect(span.duration).toBeLessThan(150);
-        done();
-      }, 50);
+        expect(span.duration).toBe(50);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -359,25 +359,18 @@ describe('Tracer', () => {
   });
 
   describe('Auto-Export', () => {
-    it('should auto-export completed traces', (done) => {
-      let exportedTrace: any = null;
-
-      const exportingTracer = createTracer({
-        autoExport: true,
-        onExport: (trace) => {
-          exportedTrace = trace;
-        },
-      });
-
+    it('should auto-export completed traces', () => {
+      const onExport = vi.fn();
+      const exportingTracer = createTracer({ autoExport: true, onExport });
       const span = exportingTracer.startTrace('test_operation');
       exportingTracer.endSpan(span, 'success');
 
-      // Auto-export happens asynchronously
-      setTimeout(() => {
-        expect(exportedTrace).toBeDefined();
-        expect(exportedTrace.traceId).toBe(span.context.traceId);
-        done();
-      }, 100);
+      expect(onExport).toHaveBeenCalledTimes(1);
+      expect(onExport).toHaveBeenCalledWith(
+        expect.objectContaining({
+          traceId: span.context.traceId,
+        })
+      );
     });
   });
 });

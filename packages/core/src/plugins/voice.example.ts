@@ -131,7 +131,11 @@ async function example3_TextToSpeech() {
   // Save audio to file (Node.js example)
   if (typeof window === 'undefined') {
     const fs = await import('fs');
-    fs.writeFileSync('output.mp3', Buffer.from(result.audio.data));
+    const { data } = result.audio;
+    fs.writeFileSync(
+      'output.mp3',
+      data instanceof ArrayBuffer ? new Uint8Array(data) : data
+    );
     console.log('Audio saved to output.mp3');
   }
 }
@@ -353,9 +357,7 @@ async function example8_CompleteVoiceAssistant() {
 
     // Process with LLM
     const response = await cofounder.chat({
-      messages: [
-        { role: 'user', content: transcription.text },
-      ],
+      messages: [{ role: 'user', content: transcription.text }],
     });
 
     console.log('Assistant:', response.content);

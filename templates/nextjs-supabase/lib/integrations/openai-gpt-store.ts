@@ -45,10 +45,11 @@ export async function createCustomGPT(config: GPTConfig) {
     description: config.description,
     instructions: config.instructions,
     model: config.model || 'gpt-4o',
-    tools: config.tools?.map(t => ({
-      type: t.type,
-      ...(t.function && { function: t.function }),
-    })) || [],
+    tools:
+      config.tools?.map((t) => ({
+        type: t.type,
+        ...(t.function && { function: t.function }),
+      })) || [],
     file_ids: config.files || [],
   });
 
@@ -68,7 +69,8 @@ export async function createCustomGPT(config: GPTConfig) {
 // 1. Code Review GPT
 export const codeReviewGPT: GPTConfig = {
   name: 'LUKA Code Reviewer',
-  description: 'Expert code reviewer that analyzes code quality, security, and best practices',
+  description:
+    'Expert code reviewer that analyzes code quality, security, and best practices',
   instructions: `You are an expert code reviewer with deep knowledge of software engineering best practices, security, and performance optimization.
 
 Your responsibilities:
@@ -103,7 +105,8 @@ Always provide:
 // 2. Product Manager GPT
 export const productManagerGPT: GPTConfig = {
   name: 'LUKA Product Manager',
-  description: 'AI Product Manager that helps with PRDs, user stories, and roadmaps',
+  description:
+    'AI Product Manager that helps with PRDs, user stories, and roadmaps',
   instructions: `You are an experienced Product Manager with expertise in:
 - Writing detailed Product Requirements Documents (PRDs)
 - Creating user stories and acceptance criteria
@@ -130,7 +133,8 @@ Format outputs as:
 // 3. Marketing Content GPT
 export const marketingContentGPT: GPTConfig = {
   name: 'LUKA Marketing Writer',
-  description: 'Expert marketing copywriter for ads, emails, landing pages, and social media',
+  description:
+    'Expert marketing copywriter for ads, emails, landing pages, and social media',
   instructions: `You are a seasoned marketing copywriter specializing in:
 - Conversion-focused landing pages
 - Email campaigns (subject lines, body, CTAs)
@@ -243,7 +247,7 @@ Never:
  */
 export async function uploadKnowledgeBase(filePath: string) {
   const file = await openai.files.create({
-    file: await fetch(filePath).then(r => r.blob()),
+    file: await fetch(filePath).then((r) => r.blob()),
     purpose: 'assistants',
   });
 
@@ -253,17 +257,19 @@ export async function uploadKnowledgeBase(filePath: string) {
 /**
  * Create GPT with custom actions (API integrations)
  */
-export async function createGPTWithActions(config: GPTConfig & {
-  actions: {
-    name: string;
-    description: string;
-    url: string;
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
-    parameters?: Record<string, any>;
-  }[];
-}) {
+export async function createGPTWithActions(
+  config: GPTConfig & {
+    actions: {
+      name: string;
+      description: string;
+      url: string;
+      method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+      parameters?: Record<string, any>;
+    }[];
+  }
+) {
   // Convert actions to function tools
-  const tools: GPTTool[] = config.actions.map(action => ({
+  const tools: GPTTool[] = config.actions.map((action) => ({
     type: 'function' as const,
     function: {
       name: action.name,
@@ -315,7 +321,7 @@ Always:
 - Show CLI commands`,
   prompt_starters: [
     'How do I add Gemini 2.0 Flash to my project?',
-    'What's the cheapest provider for simple tasks?',
+    "What's the cheapest provider for simple tasks?",
     'Help me implement RAG with vector search',
     'How do I optimize my LLM costs?',
   ],
@@ -366,15 +372,13 @@ export async function deployAllLukaGPTs() {
     customerSupportGPT,
   ];
 
-  const results = await Promise.all(
-    gpts.map(gpt => deployToGPTStore(gpt))
-  );
+  const results = await Promise.all(gpts.map((gpt) => deployToGPTStore(gpt)));
 
   console.log(`
 🎉 Deployed ${results.length} GPTs to OpenAI!
 
 Access them at:
-${results.map(r => `- ${r.name}: ${r.url}`).join('\n')}
+${results.map((r) => `- ${r.name}: ${r.url}`).join('\n')}
 
 Share your GPTs:
 - Add to GPT Store for monetization
