@@ -16,8 +16,20 @@ export const metadata: Metadata = {
     default: 'CoFounder - Open-Source Guardrails for AI Agents',
     template: '%s | CoFounder Framework',
   },
-  description: 'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
-  keywords: ['AI guardrails', 'AI safety', 'PII redaction', 'prompt injection', 'LLM', 'Claude Code', 'AI agents', 'open source', 'TypeScript', 'Waymaker'],
+  description:
+    'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+  keywords: [
+    'AI guardrails',
+    'AI safety',
+    'PII redaction',
+    'prompt injection',
+    'LLM',
+    'Claude Code',
+    'AI agents',
+    'open source',
+    'TypeScript',
+    'Waymaker',
+  ],
   authors: [{ name: 'Waymaker AI' }],
   creator: 'Waymaker AI',
   openGraph: {
@@ -25,14 +37,16 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://cofounder.cx',
     title: 'CoFounder - Open-Source Guardrails for AI Agents',
-    description: 'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+    description:
+      'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
     siteName: 'CoFounder Framework',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'CoFounder - Open-Source Guardrails for AI Agents',
-    description: 'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
-    creator: '@waylokai',
+    description:
+      'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+    creator: '@ashleykaysai',
   },
   robots: {
     index: true,
@@ -67,14 +81,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
       <body className="min-h-screen flex flex-col antialiased">
         <PWAInitializer />
         <MarketingAnalytics />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-background focus:p-3">Skip to content</a>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-background focus:p-3"
+          >
+            Skip to content
+          </a>
           <Navigation />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 scroll-mt-20">{children}</main>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 scroll-mt-20"
+          >
+            {children}
+          </main>
           <Footer />
           <PWAInstall />
         </ThemeProvider>
