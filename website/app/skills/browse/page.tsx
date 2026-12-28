@@ -3,7 +3,13 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Search, Filter, ExternalLink, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  Search,
+  Filter,
+  ExternalLink,
+  Sparkles,
+} from 'lucide-react';
 import manifest from '@/lib/skills-manifest.json';
 
 interface ManifestSkill {
@@ -11,7 +17,12 @@ interface ManifestSkill {
   path: string;
   category: string;
   description: string;
-  sensitivity: { mayTouchPII: boolean; writesCode: boolean; runsShell: boolean; network: boolean };
+  sensitivity: {
+    mayTouchPII: boolean;
+    writesCode: boolean;
+    runsShell: boolean;
+    network: boolean;
+  };
   modelClass: 'light' | 'mid' | 'heavy';
   nextSkill?: string;
   requires: string[];
@@ -42,19 +53,25 @@ export default function SkillsBrowsePage() {
 
   const categories = useMemo(
     () => Array.from(new Set(M.skills.map((s) => s.category))).sort(),
-    [],
+    []
   );
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
     return M.skills.filter((s) => {
-      if (q && !s.id.toLowerCase().includes(needle) && !s.description.toLowerCase().includes(needle)) {
+      if (
+        q &&
+        !s.id.toLowerCase().includes(needle) &&
+        !s.description.toLowerCase().includes(needle)
+      ) {
         return false;
       }
       if (cat && s.category !== cat) return false;
       if (cls && s.modelClass !== cls) return false;
-      if (sensFilter === 'mayTouchPII' && !s.sensitivity.mayTouchPII) return false;
-      if (sensFilter === 'writesCode' && !s.sensitivity.writesCode) return false;
+      if (sensFilter === 'mayTouchPII' && !s.sensitivity.mayTouchPII)
+        return false;
+      if (sensFilter === 'writesCode' && !s.sensitivity.writesCode)
+        return false;
       if (sensFilter === 'runsShell' && !s.sensitivity.runsShell) return false;
       if (sensFilter === 'network' && !s.sensitivity.network) return false;
       return true;
@@ -72,22 +89,35 @@ export default function SkillsBrowsePage() {
           Skill Library overview
         </Link>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-10"
+        >
           <div className="flex items-center gap-3 mb-3">
             <Sparkles className="h-7 w-7" />
             <h1 className="text-4xl font-bold">Browse skills</h1>
           </div>
           <p className="text-lg text-foreground-secondary">
-            Live view of <code className="font-mono text-sm">MANIFEST.json</code> — every skill in the bundled
-            library, with its sensitivity, model class, chain position, and event emissions.
+            Live view of{' '}
+            <code className="font-mono text-sm">MANIFEST.json</code> — every
+            skill in the bundled library, with its sensitivity, model class,
+            chain position, and event emissions.
           </p>
           <p className="text-xs text-foreground-secondary mt-2">
-            Manifest generated: <span className="font-mono">{M.generatedAt}</span> · Skills: <span className="font-mono">{M.skillCount}</span>
+            Manifest generated:{' '}
+            <span className="font-mono">{M.generatedAt}</span> · Skills:{' '}
+            <span className="font-mono">{M.skillCount}</span>
           </p>
         </motion.div>
 
         {/* Filters */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="card mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="card mb-8"
+        >
           <div className="grid md:grid-cols-4 gap-3">
             <div className="md:col-span-2">
               <label className="block text-xs uppercase tracking-wide font-semibold mb-2 text-foreground-secondary">
@@ -114,7 +144,9 @@ export default function SkillsBrowsePage() {
               >
                 <option value="">All categories</option>
                 {categories.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
                 ))}
               </select>
             </div>
@@ -161,13 +193,21 @@ export default function SkillsBrowsePage() {
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-border text-xs text-foreground-secondary">
-            Showing <span className="font-mono font-semibold text-foreground">{filtered.length}</span> of{' '}
-            <span className="font-mono">{M.skills.length}</span> skills.
+            Showing{' '}
+            <span className="font-mono font-semibold text-foreground">
+              {filtered.length}
+            </span>{' '}
+            of <span className="font-mono">{M.skills.length}</span> skills.
           </div>
         </motion.div>
 
         {/* Results */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="space-y-3">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="space-y-3"
+        >
           {filtered.length === 0 && (
             <div className="card text-center py-12 text-foreground-secondary">
               No skills match your filters.
@@ -180,10 +220,17 @@ export default function SkillsBrowsePage() {
             if (s.sensitivity.runsShell) sensFlags.push('shell');
             if (s.sensitivity.network) sensFlags.push('net');
             return (
-              <div key={s.id} className="card hover:border-foreground/20 transition-colors">
+              <div
+                key={s.id}
+                className="card hover:border-foreground/20 transition-colors"
+              >
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <code className="font-mono text-sm font-semibold">{s.id}</code>
-                  <span className={`px-2 py-0.5 text-[10px] font-mono rounded ${CLASS_TONES[s.modelClass]}`}>
+                  <code className="font-mono text-sm font-semibold">
+                    {s.id}
+                  </code>
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-mono rounded ${CLASS_TONES[s.modelClass]}`}
+                  >
                     {s.modelClass}
                   </span>
                   <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-background-secondary text-foreground-secondary">
@@ -207,21 +254,34 @@ export default function SkillsBrowsePage() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-foreground-secondary mb-2">{s.description}</p>
+                <p className="text-sm text-foreground-secondary mb-2">
+                  {s.description}
+                </p>
                 <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs">
                   {s.requires.length > 0 && (
                     <span className="text-foreground-secondary">
-                      requires: {s.requires.map((r) => <code key={r} className="font-mono mr-1">{r}</code>)}
+                      requires:{' '}
+                      {s.requires.map((r) => (
+                        <code key={r} className="font-mono mr-1">
+                          {r}
+                        </code>
+                      ))}
                     </span>
                   )}
                   {s.nextSkill && (
                     <span className="text-foreground-secondary">
-                      nextSkill: <code className="font-mono">{s.nextSkill}</code>
+                      nextSkill:{' '}
+                      <code className="font-mono">{s.nextSkill}</code>
                     </span>
                   )}
                   {s.emits.length > 0 && (
                     <span className="text-foreground-secondary">
-                      emits: {s.emits.map((e) => <code key={e} className="font-mono mr-1">{e}</code>)}
+                      emits:{' '}
+                      {s.emits.map((e) => (
+                        <code key={e} className="font-mono mr-1">
+                          {e}
+                        </code>
+                      ))}
                     </span>
                   )}
                 </div>
@@ -231,11 +291,16 @@ export default function SkillsBrowsePage() {
         </motion.div>
 
         {/* Footer */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mt-12 pt-8 border-t border-border">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mt-12 pt-8 border-t border-border"
+        >
           <p className="text-sm text-foreground-secondary">
             Want to contribute a skill?{' '}
             <Link
-              href="https://github.com/waymaker-ai/cofounder/blob/main/CONTRIBUTING_SKILLS.md"
+              href="https://github.com/waymaker-ai/ranavibe/blob/main/CONTRIBUTING_SKILLS.md"
               className="underline inline-flex items-center"
             >
               Read CONTRIBUTING_SKILLS.md

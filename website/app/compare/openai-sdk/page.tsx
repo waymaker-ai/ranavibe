@@ -233,8 +233,9 @@ export default function OpenAISDKComparisonPage() {
             CoFounder vs OpenAI SDK
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            The OpenAI SDK is great for OpenAI models. CoFounder gives you the same experience
-            across all providers, plus production features you actually need.
+            The OpenAI SDK is great for OpenAI models. CoFounder gives you the
+            same experience across all providers, plus production features you
+            actually need.
           </p>
         </div>
 
@@ -252,7 +253,9 @@ export default function OpenAISDKComparisonPage() {
             <div className="text-gray-400 text-sm">Tool Execution</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-yellow-400 mb-2">Built-in</div>
+            <div className="text-3xl font-bold text-yellow-400 mb-2">
+              Built-in
+            </div>
             <div className="text-gray-400 text-sm">Fallbacks</div>
           </div>
         </div>
@@ -262,8 +265,12 @@ export default function OpenAISDKComparisonPage() {
             <thead className="bg-gray-900">
               <tr>
                 <th className="py-4 px-6 text-left font-semibold">Feature</th>
-                <th className="py-4 px-6 text-center font-semibold">OpenAI SDK</th>
-                <th className="py-4 px-6 text-center font-semibold">CoFounder</th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  OpenAI SDK
+                </th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  CoFounder
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -333,27 +340,35 @@ export default function OpenAISDKComparisonPage() {
         </div>
 
         <div className="mt-16 p-8 rounded-2xl border border-gray-800 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
-          <h2 className="text-2xl font-semibold mb-6">The Multi-Provider Advantage</h2>
+          <h2 className="text-2xl font-semibold mb-6">
+            The Multi-Provider Advantage
+          </h2>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="p-4 rounded-lg bg-black/30">
-              <h3 className="font-medium text-green-400 mb-2">Automatic Fallbacks</h3>
+              <h3 className="font-medium text-green-400 mb-2">
+                Automatic Fallbacks
+              </h3>
               <p className="text-sm text-gray-400">
                 If OpenAI is down, automatically switch to Anthropic or Google.
                 Zero downtime, zero code changes.
               </p>
             </div>
             <div className="p-4 rounded-lg bg-black/30">
-              <h3 className="font-medium text-blue-400 mb-2">Cost Optimization</h3>
+              <h3 className="font-medium text-blue-400 mb-2">
+                Cost Optimization
+              </h3>
               <p className="text-sm text-gray-400">
-                Route simple queries to cheaper models automatically.
-                Use GPT-4 only when needed.
+                Route simple queries to cheaper models automatically. Use GPT-4
+                only when needed.
               </p>
             </div>
             <div className="p-4 rounded-lg bg-black/30">
-              <h3 className="font-medium text-purple-400 mb-2">Best Model Selection</h3>
+              <h3 className="font-medium text-purple-400 mb-2">
+                Best Model Selection
+              </h3>
               <p className="text-sm text-gray-400">
-                Different models excel at different tasks.
-                Use Claude for analysis, GPT-4 for code, Gemini for multimodal.
+                Different models excel at different tasks. Use Claude for
+                analysis, GPT-4 for code, Gemini for multimodal.
               </p>
             </div>
           </div>
@@ -363,7 +378,9 @@ export default function OpenAISDKComparisonPage() {
           <h2 className="text-2xl font-semibold mb-6">When to Choose Each</h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div>
-              <h3 className="text-lg font-medium text-green-400 mb-4">Choose CoFounder if you:</h3>
+              <h3 className="text-lg font-medium text-green-400 mb-4">
+                Choose CoFounder if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-1">✓</span>
@@ -384,7 +401,9 @@ export default function OpenAISDKComparisonPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-lg font-medium text-yellow-400 mb-4">Choose OpenAI SDK if you:</h3>
+              <h3 className="text-lg font-medium text-yellow-400 mb-4">
+                Choose OpenAI SDK if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-yellow-400 mt-1">•</span>
@@ -405,7 +424,7 @@ export default function OpenAISDKComparisonPage() {
 
         <div className="mt-16 text-center">
           <Link
-            href="https://github.com/waymaker-ai/cofounder"
+            href="https://github.com/waymaker-ai/ranavibe"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
           >
             Try CoFounder Now

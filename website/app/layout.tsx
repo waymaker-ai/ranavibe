@@ -14,10 +14,10 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
   title: {
     default: 'CoFounder - Open-Source Guardrails for AI Agents',
-    template: '%s | CoFounder Framework',
+    template: '%s | CoFounder',
   },
   description:
-    'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+    'Test AI guardrails before launch. Try masking personal data, reviewing tool calls and blocking unapproved actions. Get a free checklist or install Guard locally.',
   keywords: [
     'AI guardrails',
     'AI safety',
@@ -38,14 +38,14 @@ export const metadata: Metadata = {
     url: 'https://cofounder.cx',
     title: 'CoFounder - Open-Source Guardrails for AI Agents',
     description:
-      'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+      'Test AI guardrails before launch. Try masking personal data, reviewing tool calls and blocking unapproved actions. Get a free checklist or install Guard locally.',
     siteName: 'CoFounder Framework',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'CoFounder - Open-Source Guardrails for AI Agents',
     description:
-      'Free, open-source (MIT) guardrails for AI agents and AI-assisted development: PII redaction, prompt-injection blocking, budget limits, and compliance checks for Claude Code, Vercel AI SDK, LangChain, CrewAI, and OpenClaw.',
+      'Test AI guardrails before launch. Try masking personal data, reviewing tool calls and blocking unapproved actions. Get a free checklist or install Guard locally.',
     creator: '@ashleykaysai',
   },
   robots: {
@@ -68,8 +68,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: light)', color: '#fafbf8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c292d' },
   ],
   width: 'device-width',
   initialScale: 1,

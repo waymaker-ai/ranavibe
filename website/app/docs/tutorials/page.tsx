@@ -2,7 +2,16 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, GraduationCap, MessageSquare, FileText, Search, Mail, Bot, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  GraduationCap,
+  MessageSquare,
+  FileText,
+  Search,
+  Mail,
+  Bot,
+  Clock,
+} from 'lucide-react';
 
 const tutorials = [
   {
@@ -10,7 +19,8 @@ const tutorials = [
     title: 'Build a ChatGPT Clone',
     difficulty: 'Beginner',
     time: '15 min',
-    description: 'Create a full-featured chat interface with streaming, conversation history, and multiple models',
+    description:
+      'Create a full-featured chat interface with streaming, conversation history, and multiple models',
     code: `// 1. Create the chat API route
 // app/api/chat/route.ts
 import { Agent } from '@waymakerai/aicofounder-core';
@@ -68,7 +78,8 @@ export function Chat() {
     title: 'Document Q&A with RAG',
     difficulty: 'Intermediate',
     time: '30 min',
-    description: 'Build a system that answers questions from your documents using RAG',
+    description:
+      'Build a system that answers questions from your documents using RAG',
     code: `// 1. Index your documents
 import { RAGPresets, SemanticChunker } from '@waymakerai/aicofounder-rag';
 
@@ -157,7 +168,8 @@ export function DocumentQA() {
     title: 'AI Agent with Tools',
     difficulty: 'Intermediate',
     time: '25 min',
-    description: 'Create an agent that can search the web, read files, and execute code',
+    description:
+      'Create an agent that can search the web, read files, and execute code',
     code: `import { Agent, Tool } from '@waymakerai/aicofounder-core';
 
 // Define tools
@@ -320,7 +332,8 @@ const result = await emailWorkflow.run({
     title: 'Semantic Code Search',
     difficulty: 'Advanced',
     time: '40 min',
-    description: 'Build a code search engine that understands natural language queries',
+    description:
+      'Build a code search engine that understands natural language queries',
     code: `import { RAGPresets } from '@waymakerai/aicofounder-rag';
 import { glob } from 'glob';
 import * as fs from 'fs/promises';
@@ -453,9 +466,9 @@ console.log('Report scheduler started');`,
 ];
 
 const difficultyColors: Record<string, string> = {
-  'Beginner': 'bg-green-500/20 text-green-400',
-  'Intermediate': 'bg-yellow-500/20 text-yellow-400',
-  'Advanced': 'bg-red-500/20 text-red-400',
+  Beginner: 'bg-green-500/20 text-green-400',
+  Intermediate: 'bg-yellow-500/20 text-yellow-400',
+  Advanced: 'bg-red-500/20 text-red-400',
 };
 
 export default function TutorialsPage() {
@@ -482,8 +495,8 @@ export default function TutorialsPage() {
             <h1 className="text-4xl md:text-5xl font-bold">Tutorials</h1>
           </div>
           <p className="text-lg text-foreground-secondary">
-            Step-by-step tutorials to build real-world AI applications with CoFounder.
-            From beginner to advanced, learn by building.
+            Step-by-step tutorials to build real-world AI applications with
+            CoFounder. From beginner to advanced, learn by building.
           </p>
         </motion.div>
 
@@ -504,7 +517,9 @@ export default function TutorialsPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <h2 className="text-2xl font-bold">{tutorial.title}</h2>
-                    <span className={`px-2 py-1 rounded text-xs font-medium ${difficultyColors[tutorial.difficulty]}`}>
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-medium ${difficultyColors[tutorial.difficulty]}`}
+                    >
                       {tutorial.difficulty}
                     </span>
                     <span className="text-sm text-foreground-secondary flex items-center gap-1">
@@ -512,7 +527,9 @@ export default function TutorialsPage() {
                       {tutorial.time}
                     </span>
                   </div>
-                  <p className="text-foreground-secondary">{tutorial.description}</p>
+                  <p className="text-foreground-secondary">
+                    {tutorial.description}
+                  </p>
                 </div>
               </div>
               <div className="code-block font-mono text-sm overflow-x-auto max-h-[500px] overflow-y-auto">
@@ -529,12 +546,14 @@ export default function TutorialsPage() {
           transition={{ delay: 0.6 }}
           className="mt-16 card bg-gradient-subtle text-center"
         >
-          <h2 className="text-2xl font-bold mb-4">More Tutorials Coming Soon</h2>
+          <h2 className="text-2xl font-bold mb-4">
+            More Tutorials Coming Soon
+          </h2>
           <p className="text-foreground-secondary mb-4">
             We&apos;re adding new tutorials regularly. Have a request?
           </p>
           <Link
-            href="https://github.com/waymaker-ai/cofounder/issues"
+            href="https://github.com/waymaker-ai/ranavibe/issues"
             target="_blank"
             className="btn-primary inline-block"
           >

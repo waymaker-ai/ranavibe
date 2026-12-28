@@ -285,7 +285,11 @@ const result = await agent.run('Weather in NYC?');
 ];
 
 const benefits = [
-  { feature: 'Automatic retries & fallbacks', aicofounder: true, others: false },
+  {
+    feature: 'Automatic retries & fallbacks',
+    aicofounder: true,
+    others: false,
+  },
   { feature: 'Built-in cost tracking', aicofounder: true, others: false },
   { feature: 'Provider-agnostic API', aicofounder: true, others: false },
   { feature: 'Semantic testing', aicofounder: true, others: false },
@@ -424,7 +428,9 @@ export default function MigrationPage() {
               <div>
                 <strong>Install CoFounder packages</strong>
                 <div className="code-block font-mono text-sm mt-2">
-                  npm install @waymakerai/aicofounder-core @waymakerai/aicofounder-helpers @waymakerai/aicofounder-prompts @waymakerai/aicofounder-rag
+                  npm install @waymakerai/aicofounder-core
+                  @waymakerai/aicofounder-helpers
+                  @waymakerai/aicofounder-prompts @waymakerai/aicofounder-rag
                 </div>
               </div>
             </li>
@@ -476,8 +482,8 @@ OPENAI_API_KEY=sk-...`}
           <p className="text-foreground-secondary mb-4">
             Need help with your migration?
           </p>
-          <Link href="https://discord.gg/cofounder" target="_blank" className="btn-primary">
-            Join our Discord
+          <Link href="/contact" className="btn-primary">
+            Contact the team
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </motion.div>

@@ -1,38 +1,69 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
-  Book, Zap, Package, Terminal, ArrowRight, GitCompare, BookOpen,
-  Brain, Layers, Building2, Shield, Activity, FlaskConical,
-  Database, RefreshCw, Puzzle, Link2, Bot, DollarSign, Workflow, Settings,
-  GraduationCap, HelpCircle, Sparkles
+  Book,
+  Zap,
+  Package,
+  Terminal,
+  ArrowRight,
+  GitCompare,
+  BookOpen,
+  Brain,
+  Layers,
+  Building2,
+  Shield,
+  Activity,
+  FlaskConical,
+  Database,
+  RefreshCw,
+  Puzzle,
+  Link2,
+  Bot,
+  DollarSign,
+  Workflow,
+  Settings,
+  GraduationCap,
+  HelpCircle,
+  Sparkles,
 } from 'lucide-react';
 
 const sections = [
   {
     icon: Zap,
     title: 'Quick Start',
-    description: 'Get up and running with CoFounder in 5 minutes',
+    description: 'Install Guard and test a fictional request and reply',
     href: '/docs/quick-start',
+  },
+  {
+    icon: Link2,
+    title: 'Local MCP server',
+    description:
+      'Build and test the server from source and connect a local client',
+    href: '/docs/mcp',
   },
   {
     icon: Package,
     title: 'Packages',
-    description: 'Learn about @waymakerai/aicofounder-helpers, @waymakerai/aicofounder-prompts, and @waymakerai/aicofounder-rag',
+    description:
+      'Learn about @waymakerai/aicofounder-helpers, @waymakerai/aicofounder-prompts, and @waymakerai/aicofounder-rag',
     href: '/docs/packages',
   },
   {
     icon: Sparkles,
     title: 'Skill Library',
-    description: '16 skills, 3 sub-agents, 4 commands — spec-driven, guard-enforced, compliance-aware, cost-routed',
+    description:
+      '16 skills, 3 sub-agents, 4 commands — spec-driven, guard-enforced, compliance-aware, cost-routed',
     href: '/docs/skills',
     isNew: true,
   },
   {
     icon: GitCompare,
     title: 'What breaks without us',
-    description: 'Three real failure modes — invented APIs, committed secrets, destructive migrations — with before/after',
+    description:
+      'Three real failure modes — invented APIs, committed secrets, destructive migrations — with before/after',
     href: '/docs/before-after',
     isNew: true,
   },
@@ -63,7 +94,8 @@ const sections = [
   {
     icon: Brain,
     title: 'AI-Native Features',
-    description: 'Hallucination detection, confidence scoring, fact verification',
+    description:
+      'Hallucination detection, confidence scoring, fact verification',
     href: '/docs/ai-native',
   },
   {
@@ -117,7 +149,7 @@ const sections = [
   {
     icon: Puzzle,
     title: 'Plugins',
-    description: 'Slack, Discord, voice, email, and document processing',
+    description: 'Slack, voice, email, and document processing',
     href: '/docs/plugins',
   },
   {
@@ -150,7 +182,8 @@ const resources = [
   {
     icon: GitCompare,
     title: 'Comparisons',
-    description: 'See how CoFounder compares to LangChain, Vercel AI SDK, and more',
+    description:
+      'See how CoFounder compares to LangChain, Vercel AI SDK, and more',
     href: '/compare',
   },
   {
@@ -162,12 +195,18 @@ const resources = [
   {
     icon: BookOpen,
     title: 'Case Studies',
-    description: 'Real-world examples of teams using CoFounder in production',
+    description: 'Practice examples for sales, support and scheduling teams',
     href: '/case-studies',
   },
 ];
 
 export default function DocsPage() {
+  const [query, setQuery] = useState('');
+  const matches = sections.filter((s) =>
+    (s.title + ' ' + s.description)
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  );
   return (
     <div className="py-16 md:py-24">
       <div className="container-wide">
@@ -178,17 +217,32 @@ export default function DocsPage() {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Documentation</h1>
           <p className="text-lg text-foreground-secondary">
-            Everything you need to build production AI applications with CoFounder
+            Find a setup guide, test a policy or explore an integration.
+          </p>
+          <label className="block mt-6">
+            <span className="sr-only">Search documentation topics</span>
+            <input
+              type="search"
+              className="w-full rounded-xl px-5 py-4 border border-border bg-background-secondary"
+              placeholder="Search topics, e.g. MCP, security or workflows"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <p aria-live="polite" className="cf-note">
+            {matches.length
+              ? matches.length + (matches.length === 1 ? ' topic' : ' topics')
+              : 'No topics match. Try a shorter search.'}
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
-          {sections.map((section, index) => (
+          {matches.map((section, index) => (
             <motion.div
               key={section.title}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ delay: Math.min(index, 3) * 0.04 }}
             >
               <Link
                 href={section.href}
@@ -224,12 +278,10 @@ export default function DocsPage() {
           transition={{ delay: 0.4 }}
           className="mt-16 max-w-2xl mx-auto"
         >
-          <h2 className="text-2xl font-bold mb-4 text-center">Quick Install</h2>
-          <div className="code-block font-mono text-sm">
-            <div className="text-foreground-secondary"># Install all CoFounder packages</div>
-            <div className="mt-2">npm install @waymakerai/aicofounder-core @waymakerai/aicofounder-helpers @waymakerai/aicofounder-prompts @waymakerai/aicofounder-rag</div>
-            <div className="mt-4 text-foreground-secondary"># Or install the CLI globally</div>
-            <div className="mt-2">npm install -g @waymakerai/aicofounder-cli</div>
+          <div className="text-center">
+            <Link className="btn-primary" href="/docs/quick-start">
+              Install Guard and run the examples <ArrowRight size={17} />
+            </Link>
           </div>
         </motion.div>
 
@@ -240,7 +292,9 @@ export default function DocsPage() {
           transition={{ delay: 0.5 }}
           className="mt-16 max-w-4xl mx-auto"
         >
-          <h2 className="text-2xl font-bold mb-6 text-center">Additional Resources</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center">
+            Additional Resources
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {resources.map((resource, index) => (
               <Link

@@ -2,7 +2,18 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Terminal, Play, Shield, FileText, BarChart3, Code, Settings, Wrench } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Terminal,
+  Play,
+  Shield,
+  FileText,
+  BarChart3,
+  Code,
+  Settings,
+  Wrench,
+} from 'lucide-react';
 
 export default function CLIPage() {
   return (
@@ -22,14 +33,17 @@ export default function CLIPage() {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-4">CLI Reference</h1>
           <p className="text-lg text-foreground-secondary mb-4">
-            Complete guide to all CoFounder CLI commands with examples. The CLI provides project
-            initialization, compliance scanning, code generation, prompt management, cost analytics,
-            and CI/CD integration.
+            Complete guide to all CoFounder CLI commands with examples. The CLI
+            provides project initialization, compliance scanning, code
+            generation, prompt management, cost analytics, and CI/CD
+            integration.
           </p>
           <div className="code-block font-mono text-sm mb-12">
             <div className="text-foreground-secondary"># Install globally</div>
             <div>npm install -g @waymakerai/aicofounder-cli</div>
-            <div className="mt-4 text-foreground-secondary"># Or use with npx (no install needed)</div>
+            <div className="mt-4 text-foreground-secondary">
+              # Or use with npx (no install needed)
+            </div>
             <div>npx @waymakerai/aicofounder-cli init</div>
           </div>
         </motion.div>
@@ -98,9 +112,10 @@ aicofounder demo`}</pre>
             Scanning &amp; Compliance
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Scan your codebase for security issues, compliance violations, hardcoded keys, unapproved
-            models, and budget misconfigurations. Supports multiple output formats including SARIF for
-            GitHub Security integration.
+            Scan your codebase for security issues, compliance violations,
+            hardcoded keys, unapproved models, and budget misconfigurations.
+            Supports multiple output formats including SARIF for GitHub Security
+            integration.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`# Run compliance check against .cofounder.yml standards
@@ -166,8 +181,9 @@ aicofounder security:audit
             Code Generation
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Generate CoFounder-compliant code from natural language descriptions. The generator
-            automatically includes guard configuration, cost tracking, and error handling.
+            Generate CoFounder-compliant code from natural language
+            descriptions. The generator automatically includes guard
+            configuration, cost tracking, and error handling.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`# Generate code from a description
@@ -362,8 +378,7 @@ aicofounder mcp:create --name my-tools --template basic
 # List installed MCP servers
 aicofounder mcp:list
 
-# Install an MCP server from npm
-aicofounder mcp:install @waymakerai/aicofounder-mcp-server
+# For the CoFounder server, build from source using https://cofounder.cx/docs/mcp
 
 # Configure MCP server settings
 aicofounder mcp:configure my-tools --set pii_mode=redact
@@ -437,8 +452,8 @@ aicofounder playground        # Interactive testing playground
             CI/CD Usage
           </h2>
           <p className="text-foreground-secondary mb-4">
-            All CLI commands support non-interactive mode for CI/CD pipelines. Use exit codes and
-            machine-readable output formats for automation.
+            All CLI commands support non-interactive mode for CI/CD pipelines.
+            Use exit codes and machine-readable output formats for automation.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`# CI-friendly scanning (non-interactive, JSON output, exit code)

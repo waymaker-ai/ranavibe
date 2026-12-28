@@ -1,11 +1,11 @@
 {
   "name": "CoFounder Framework",
   "short_name": "CoFounder",
-  "description": "Professional AI agent framework for React applications",
+  "description": "Open-source guardrails and a workflow checklist for AI agents",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#073d3b",
+  "theme_color": "#073d3b",
   "orientation": "portrait-primary",
   "icons": [
     {

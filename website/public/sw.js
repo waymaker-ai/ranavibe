@@ -1,5 +1,5 @@
 // CoFounder Framework Service Worker
-const CACHE_NAME = 'aicofounder-v1';
+const CACHE_NAME = 'aicofounder-v2';
 const OFFLINE_URL = '/offline';
 
 // Assets to cache immediately
@@ -27,7 +27,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name.startsWith('aicofounder-') && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     })
@@ -41,7 +41,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   // Skip cross-origin requests
-  if (!event.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || event.request.headers.has('RSC') || url.searchParams.has('_rsc') || url.pathname.startsWith('/downloads/')) return;
 
   event.respondWith(
     fetch(event.request)
@@ -90,7 +91,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       caches.keys().then((cacheNames) => {
         return Promise.all(
-          cacheNames.map((name) => caches.delete(name))
+          cacheNames.filter((name) => name.startsWith('aicofounder-')).map((name) => caches.delete(name))
         );
       })
     );

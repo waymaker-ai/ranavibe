@@ -19,6 +19,7 @@ import {
   redactText,
   COMPLIANCE_FRAMEWORKS,
 } from './detection';
+import { toolExamples } from './tool-examples.mjs';
 
 const examples = [
   {
@@ -43,6 +44,164 @@ const control =
   'rounded-lg border border-border px-3 py-2.5 text-sm font-medium hover:border-foreground-secondary';
 const panel = 'min-w-0 rounded-2xl border border-border p-5 sm:p-6';
 const muted = 'text-sm leading-relaxed text-foreground-secondary';
+
+function ToolDecisions() {
+  const [selected, setSelected] = useState(0);
+  const { call, result, detail } = toolExamples[selected];
+  const allowed = result.decision === 'allow';
+  const blocked = result.decision === 'block';
+  const tone = allowed
+    ? 'text-teal-800 dark:text-teal-300'
+    : blocked
+      ? 'text-red-800 dark:text-red-300'
+      : 'text-amber-800 dark:text-amber-300';
+
+  return (
+    <section className={panel + ' mt-5'} aria-labelledby="tool-title">
+      <h2 id="tool-title" className="text-lg font-semibold">
+        Can the agent take this action?
+      </h2>
+      <p className={muted + ' mt-1'}>
+        Try four requests for the same sales assistant. These examples use a
+        fixed policy and fictional data, independent of your prompt. No tool
+        runs.
+      </p>
+      <div
+        className="mt-4 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Proposed actions"
+      >
+        {toolExamples.map(({ label }, index) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setSelected(index)}
+            aria-pressed={selected === index}
+            className={
+              control +
+              (selected === index
+                ? ' bg-foreground text-background'
+                : ' bg-background-secondary')
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 rounded-xl bg-background-secondary p-4 md:grid-cols-2 md:gap-6">
+        <div>
+          <h3 className="text-sm font-medium">Proposed tool call</h3>
+          <code className="my-1 block text-sm [overflow-wrap:anywhere]">
+            {call.name}({JSON.stringify(call.arguments)})
+          </code>
+          <p className={muted}>Policy · lookup can read, send can write.</p>
+        </div>
+        <div role="status" aria-atomic="true">
+          <h3 className={tone + ' font-semibold'}>
+            {allowed ? 'Allow' : blocked ? 'Block' : 'Review'} ·{' '}
+            <code className="text-sm">{result.reason}</code>
+          </h3>
+          <p className={muted + ' mt-1'}>{detail}</p>
+        </div>
+      </div>
+      <p className={muted + ' mt-3'}>
+        Guard checks these examples at build time. Your app must verify
+        permissions and enforce the decision.{' '}
+        <Link
+          className="underline underline-offset-4"
+          href="/docs/quick-start#channels"
+        >
+          Run the tool checks in your app
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function dollars(value: number) {
+  return value > 0 && value < 0.000001 ? '<$0.000001' : '$' + value.toFixed(6);
+}
+
+function CostCalculator({ prompt }: { prompt: string }) {
+  const [inputRate, setInputRate] = useState('2');
+  const [outputRate, setOutputRate] = useState('8');
+  const [outputTokens, setOutputTokens] = useState('250');
+  const estimate = estimateCost(prompt, inputRate, outputRate, outputTokens);
+
+  return (
+    <section className={panel + ' mt-5'} aria-labelledby="cost-title">
+      <h2 className="text-lg font-semibold" id="cost-title">
+        Estimate one request
+      </h2>
+      <p className={muted + ' mt-1'}>
+        Replace the sample prices with your provider’s rates in USD per million
+        tokens. This estimate uses about four characters per input token and
+        excludes extra context and tool fees.
+      </p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {[
+          {
+            label: 'Input price ($)',
+            value: inputRate,
+            set: setInputRate,
+            step: 'any',
+          },
+          {
+            label: 'Output price ($)',
+            value: outputRate,
+            set: setOutputRate,
+            step: 'any',
+          },
+          {
+            label: 'Expected reply tokens',
+            value: outputTokens,
+            set: setOutputTokens,
+            step: '1',
+          },
+        ].map(({ label, value, set, step }) => (
+          <label key={label} className="text-sm font-medium">
+            {label}
+            <input
+              className="mt-1.5 block w-full rounded-lg border border-border bg-background-secondary px-3 py-2 text-base tabular-nums"
+              type="number"
+              min="0"
+              step={step}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+      <div
+        className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums [overflow-wrap:anywhere]"
+        role="status"
+        aria-atomic="true"
+      >
+        {!prompt.trim() ? (
+          <p className={muted}>
+            Choose a sample or type a prompt above to see the estimate.
+          </p>
+        ) : estimate ? (
+          <>
+            <strong className="text-lg">
+              {dollars(estimate.totalCost)} per request
+            </strong>
+            <span className={muted}>
+              About {estimate.inputTokens} input tokens · Input{' '}
+              {dollars(estimate.inputCost)} · Output{' '}
+              {dollars(estimate.outputCost)}
+            </span>
+          </>
+        ) : (
+          <p className="text-sm text-amber-800 dark:text-amber-300">
+            Enter two nonnegative prices and a whole number of reply tokens
+            starting at zero.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export default function PlaygroundPage() {
   const [input, setInput] = useState('');
@@ -95,7 +254,7 @@ export default function PlaygroundPage() {
 
   return (
     <div className="container-wide py-10 md:py-14">
-      <p className="mb-3 text-sm font-semibold text-violet-800 dark:text-violet-300">
+      <p className="mb-3 text-sm font-semibold text-teal-800 dark:text-teal-300">
         CoFounder / Playground
       </p>
       <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
@@ -180,7 +339,7 @@ export default function PlaygroundPage() {
               />
             ) : (
               <ScanText
-                className="text-violet-700 dark:text-violet-300"
+                className="text-teal-700 dark:text-teal-300"
                 aria-hidden="true"
               />
             )}
@@ -204,7 +363,7 @@ export default function PlaygroundPage() {
               {[...new Set(matches.map((m) => m.type))].map((type) => (
                 <li
                   key={type}
-                  className="rounded-md bg-violet-100 px-2 py-1 text-violet-900 dark:bg-violet-950 dark:text-violet-200"
+                  className="rounded-md bg-teal-100 px-2 py-1 text-teal-900 dark:bg-teal-950 dark:text-teal-200"
                 >
                   {type}
                 </li>
@@ -246,6 +405,7 @@ export default function PlaygroundPage() {
         </section>
       </div>
 
+      <ToolDecisions />
       <section className={panel + ' mt-5'}>
         <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
           <ShieldCheck size={20} aria-hidden="true" /> Policy review
@@ -311,32 +471,7 @@ export default function PlaygroundPage() {
           </div>
         )}
       </section>
-      {active && (
-        <details className={panel + ' mt-5'}>
-          <summary className="cursor-pointer font-medium">
-            Illustrative model costs · about {Math.ceil(input.length / 4)} input
-            tokens
-          </summary>
-          <p className={muted + ' mt-2'}>
-            Estimates use sample rates, four characters per token and an output
-            1.5 times as long. Check current rates with your provider.
-          </p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {estimateCost(input).map((est) => (
-              <li
-                key={est.model}
-                className="rounded-lg border border-border p-3 text-sm"
-              >
-                {est.model} · ${est.totalCost.toFixed(6)}
-                <div className={muted}>
-                  Input ${est.inputCost.toFixed(6)} · Output $
-                  {est.outputCost.toFixed(6)}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <CostCalculator prompt={input} />
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <Link href="/docs/quick-start" className="btn-primary gap-2 px-5 py-3">
           Install Guard <ArrowRight size={16} aria-hidden="true" />

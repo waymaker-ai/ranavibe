@@ -6,40 +6,46 @@ const comparisons = [
   {
     name: 'NeMo Guardrails',
     slug: 'nemo-guardrails',
-    tagline: 'Same guardrails, more features, TypeScript-first',
-    description: 'CoFounder covers everything NeMo Guardrails does — plus compliance, cost tracking, CI/CD, MCP, and a dashboard',
+    tagline: 'Compare guardrail approaches',
+    description:
+      'Compare how each framework defines policies, checks inputs and connects to an application',
     featured: true,
   },
   {
     name: 'NemoClaw / OpenClaw',
     slug: 'nemoclaw',
     tagline: 'Guardrails for the OpenClaw ecosystem',
-    description: 'CoFounder provides the same security layer NemoClaw adds to OpenClaw — and works with any agent framework',
+    description:
+      'Explore how application-level checks fit alongside controls for the agent runtime',
     featured: true,
   },
   {
     name: 'LangChain',
     slug: 'langchain',
     tagline: 'Simple by default, powerful when needed',
-    description: 'See how CoFounder provides LangChain functionality with 90% less code',
+    description:
+      'Compare chat examples, tool definitions and where to check model output',
   },
   {
     name: 'MetaGPT',
     slug: 'metagpt',
     tagline: 'Multi-agent orchestration in TypeScript',
-    description: 'Get MetaGPT patterns with simpler APIs and better state management',
+    description:
+      'Get MetaGPT patterns with simpler APIs and better state management',
   },
   {
     name: 'CrewAI',
     slug: 'crewai',
     tagline: 'True parallel execution and consensus',
-    description: 'CrewAI patterns with transactional state and TypeScript support',
+    description:
+      'CrewAI patterns with transactional state and TypeScript support',
   },
   {
     name: 'Vercel AI SDK',
     slug: 'vercel-ai-sdk',
     tagline: 'Full-featured and production-ready',
-    description: 'CoFounder extends Vercel AI SDK patterns with enterprise features',
+    description:
+      'CoFounder extends Vercel AI SDK patterns with enterprise features',
   },
   {
     name: 'LlamaIndex',
@@ -64,8 +70,8 @@ export default function ComparePage() {
             How CoFounder Compares
           </h1>
           <p className="text-xl text-foreground-secondary max-w-2xl mx-auto">
-            See how CoFounder stacks up against other AI frameworks.
-            We believe in transparency and letting the code speak for itself.
+            See how CoFounder stacks up against other AI frameworks. We believe
+            in transparency and letting the code speak for itself.
           </p>
         </div>
 
@@ -85,7 +91,9 @@ export default function ComparePage() {
                 </span>
               </div>
               <p className="text-lg gradient-text mb-2">{comparison.tagline}</p>
-              <p className="text-foreground-secondary">{comparison.description}</p>
+              <p className="text-foreground-secondary">
+                {comparison.description}
+              </p>
             </Link>
           ))}
         </div>
@@ -99,10 +107,18 @@ export default function ComparePage() {
               <thead>
                 <tr className="border-b border-border">
                   <th className="py-4 px-3 font-semibold">Feature</th>
-                  <th className="py-4 px-3 font-semibold text-center">CoFounder</th>
-                  <th className="py-4 px-3 font-semibold text-center">NeMo Guardrails</th>
-                  <th className="py-4 px-3 font-semibold text-center">NemoClaw</th>
-                  <th className="py-4 px-3 font-semibold text-center">OpenGuardrails</th>
+                  <th className="py-4 px-3 font-semibold text-center">
+                    CoFounder
+                  </th>
+                  <th className="py-4 px-3 font-semibold text-center">
+                    NeMo Guardrails
+                  </th>
+                  <th className="py-4 px-3 font-semibold text-center">
+                    NemoClaw
+                  </th>
+                  <th className="py-4 px-3 font-semibold text-center">
+                    OpenGuardrails
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-foreground-secondary">
@@ -115,49 +131,65 @@ export default function ComparePage() {
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">PII detection &amp; redaction</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 20+ patterns</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 20+ patterns
+                  </td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Prompt injection blocking</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 25+ patterns</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 25+ patterns
+                  </td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Content safety filtering</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 7 categories</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 7 categories
+                  </td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">Limited</td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    Limited
+                  </td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Compliance frameworks</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 9 frameworks</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 9 frameworks
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Cost tracking &amp; budgets</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 25+ models</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 25+ models
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">MCP server</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ 15+ tools</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ 15+ tools
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">CI/CD integration</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ GitHub Action</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ GitHub Action
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
@@ -171,24 +203,42 @@ export default function ComparePage() {
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Agent SDK wrapping</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ Anthropic</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ Anthropic
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">OpenClaw only</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">OpenClaw only</td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    OpenClaw only
+                  </td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    OpenClaw only
+                  </td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Declarative policies (YAML)</td>
                   <td className="py-3 px-3 text-center text-green-400">✓</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">Colang DSL</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">via NeMo</td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    Colang DSL
+                  </td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    via NeMo
+                  </td>
                   <td className="py-3 px-3 text-center text-red-400">✗</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-3 px-3">Zero dependencies</td>
-                  <td className="py-3 px-3 text-center text-green-400">✓ @waymakerai/aicofounder-guard</td>
-                  <td className="py-3 px-3 text-center text-red-400">Heavy deps</td>
-                  <td className="py-3 px-3 text-center text-red-400">Heavy deps</td>
-                  <td className="py-3 px-3 text-center text-yellow-400">Moderate</td>
+                  <td className="py-3 px-3 text-center text-green-400">
+                    ✓ @waymakerai/aicofounder-guard
+                  </td>
+                  <td className="py-3 px-3 text-center text-red-400">
+                    Heavy deps
+                  </td>
+                  <td className="py-3 px-3 text-center text-red-400">
+                    Heavy deps
+                  </td>
+                  <td className="py-3 px-3 text-center text-yellow-400">
+                    Moderate
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3">Transactional state</td>

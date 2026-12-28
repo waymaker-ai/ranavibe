@@ -16,6 +16,11 @@ export function PWAInstall() {
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
+      try {
+        if (localStorage.getItem('pwa-install-dismissed')) return;
+      } catch {
+        // Storage can be unavailable in privacy-restricted browsers.
+      }
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       setShowInstallBanner(true);
     };
@@ -41,17 +46,12 @@ export function PWAInstall() {
 
   const handleDismiss = () => {
     setShowInstallBanner(false);
-    // Remember dismissal in localStorage
-    localStorage.setItem('pwa-install-dismissed', 'true');
-  };
-
-  // Don't show if already dismissed
-  useEffect(() => {
-    const dismissed = localStorage.getItem('pwa-install-dismissed');
-    if (dismissed) {
-      setShowInstallBanner(false);
+    try {
+      localStorage.setItem('pwa-install-dismissed', 'true');
+    } catch {
+      // Keep this visit dismissible even when storage is unavailable.
     }
-  }, []);
+  };
 
   if (!showInstallBanner) return null;
 

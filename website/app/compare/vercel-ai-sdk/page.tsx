@@ -93,27 +93,17 @@ export default function VercelAIComparisonPage() {
             CoFounder vs Vercel AI SDK
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            Vercel AI SDK is great for getting started. CoFounder builds on those patterns
-            and adds everything you need for production: testing, security, observability, and more.
+            Compare how you would check a request and handle a streamed
+            response. Test your current SDK version before changing a working
+            integration.
           </p>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-6 mb-16">
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-green-400 mb-2">+8</div>
-            <div className="text-gray-400 text-sm">Extra Features</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-blue-400 mb-2">100%</div>
-            <div className="text-gray-400 text-sm">Compatible API</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-purple-400 mb-2">1 day</div>
-            <div className="text-gray-400 text-sm">Migration Time</div>
-          </div>
-          <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-yellow-400 mb-2">MIT</div>
-            <div className="text-gray-400 text-sm">Licensed</div>
+          <div className="cf-buttons justify-center">
+            <Link href="/playground" className="btn-primary">
+              Try a guardrail
+            </Link>
+            <Link href="/checklist" className="btn-secondary">
+              Plan a comparison
+            </Link>
           </div>
         </div>
 
@@ -122,8 +112,12 @@ export default function VercelAIComparisonPage() {
             <thead className="bg-gray-900">
               <tr>
                 <th className="py-4 px-6 text-left font-semibold">Feature</th>
-                <th className="py-4 px-6 text-center font-semibold">Vercel AI</th>
-                <th className="py-4 px-6 text-center font-semibold">CoFounder</th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  Vercel AI
+                </th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  CoFounder
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -196,7 +190,9 @@ const response = await cofounder
           </div>
 
           <div>
-            <h2 className="text-2xl font-semibold mb-6">Extra Features You Get</h2>
+            <h2 className="text-2xl font-semibold mb-6">
+              Extra Features You Get
+            </h2>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50">
                 <h3 className="text-lg font-medium mb-3">Cost Tracking</h3>
@@ -254,7 +250,7 @@ const tracer = createTracer();
           </p>
           <div className="flex justify-center gap-4">
             <Link
-              href="https://github.com/waymaker-ai/cofounder"
+              href="https://github.com/waymaker-ai/ranavibe"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
             >
               Get Started
