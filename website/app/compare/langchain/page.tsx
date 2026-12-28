@@ -130,8 +130,8 @@ export default function LangChainComparisonPage() {
             CoFounder vs LangChain
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            LangChain is powerful but complex. CoFounder gives you the same capabilities
-            with 90% less code and a gentler learning curve.
+            LangChain is powerful but complex. CoFounder gives you the same
+            capabilities with 90% less code and a gentler learning curve.
           </p>
         </div>
 
@@ -187,10 +187,14 @@ export default function LangChainComparisonPage() {
         </div>
 
         <div className="mt-16 p-8 rounded-2xl border border-gray-800 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
-          <h2 className="text-2xl font-semibold mb-6">When to Choose CoFounder</h2>
+          <h2 className="text-2xl font-semibold mb-6">
+            When to Choose CoFounder
+          </h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div>
-              <h3 className="text-lg font-medium text-green-400 mb-4">Choose CoFounder if you:</h3>
+              <h3 className="text-lg font-medium text-green-400 mb-4">
+                Choose CoFounder if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-1">✓</span>
@@ -211,7 +215,9 @@ export default function LangChainComparisonPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-lg font-medium text-yellow-400 mb-4">Choose LangChain if you:</h3>
+              <h3 className="text-lg font-medium text-yellow-400 mb-4">
+                Choose LangChain if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-yellow-400 mt-1">•</span>
@@ -232,7 +238,7 @@ export default function LangChainComparisonPage() {
 
         <div className="mt-16 text-center">
           <Link
-            href="https://github.com/waymaker-ai/cofounder"
+            href="https://github.com/waymaker-ai/ranavibe"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
           >
             Try CoFounder Now

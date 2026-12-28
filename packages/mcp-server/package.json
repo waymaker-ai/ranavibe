@@ -13,7 +13,8 @@
   ],
   "scripts": {
     "build": "tsc",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "test:consumer": "node tests/consumer.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
@@ -33,7 +34,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/waymaker-ai/cofounder.git",
+    "url": "https://github.com/waymaker-ai/ranavibe.git",
     "directory": "packages/mcp-server"
   },
   "homepage": "https://cofounder.cx",

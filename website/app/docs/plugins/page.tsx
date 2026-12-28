@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Puzzle, MessageSquare, Mail, Mic, FileText, Hash, Plug } from 'lucide-react';
+import {
+  ArrowLeft,
+  Puzzle,
+  Mail,
+  Mic,
+  FileText,
+  Hash,
+  Plug,
+} from 'lucide-react';
 
 const plugins = [
   {
@@ -37,39 +45,6 @@ slack.onCommand('/ask', async (command, context) => {
 
 // Start listening
 await slack.start();`,
-  },
-  {
-    icon: MessageSquare,
-    title: 'Discord Integration',
-    description: 'Create Discord bots with slash commands and threads',
-    code: `import { DiscordPlugin } from '@waymakerai/aicofounder-plugins/discord';
-
-const discord = new DiscordPlugin({
-  token: process.env.DISCORD_BOT_TOKEN,
-  clientId: process.env.DISCORD_CLIENT_ID
-});
-
-// Handle mentions
-discord.onMention(async (message, context) => {
-  const response = await chat({
-    messages: [{ role: 'user', content: message.content }]
-  });
-
-  await message.reply(response.content);
-});
-
-// Register slash commands
-discord.registerCommand({
-  name: 'ask',
-  description: 'Ask the AI a question',
-  handler: async (interaction) => {
-    const question = interaction.options.getString('question');
-    const answer = await agent.run(question);
-    await interaction.reply(answer);
-  }
-});
-
-await discord.start();`,
   },
   {
     icon: Mic,
@@ -243,8 +218,8 @@ export default function PluginsPage() {
             <h1 className="text-4xl md:text-5xl font-bold">Official Plugins</h1>
           </div>
           <p className="text-lg text-foreground-secondary">
-            Extend CoFounder with official plugins for Slack, Discord, voice, email,
-            and document processing. Or create your own custom plugins.
+            Extend CoFounder with official plugins for Slack, voice, email, and
+            document processing. Or create your own custom plugins.
           </p>
           <div className="mt-4 code-block font-mono text-sm">
             npm install @waymakerai/aicofounder-plugins
@@ -267,7 +242,9 @@ export default function PluginsPage() {
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold mb-2">{plugin.title}</h2>
-                  <p className="text-foreground-secondary">{plugin.description}</p>
+                  <p className="text-foreground-secondary">
+                    {plugin.description}
+                  </p>
                 </div>
               </div>
               <div className="code-block font-mono text-sm overflow-x-auto">
@@ -288,13 +265,12 @@ export default function PluginsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               '@waymakerai/aicofounder-plugins/slack',
-              '@waymakerai/aicofounder-plugins/discord',
               '@waymakerai/aicofounder-plugins/voice',
               '@waymakerai/aicofounder-plugins/email',
               '@waymakerai/aicofounder-plugins/docs',
               '@waymakerai/aicofounder-plugins/notion',
               '@waymakerai/aicofounder-plugins/github',
-              '@waymakerai/aicofounder-plugins/jira'
+              '@waymakerai/aicofounder-plugins/jira',
             ].map((pkg) => (
               <div
                 key={pkg}

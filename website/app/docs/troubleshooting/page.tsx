@@ -2,7 +2,16 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, HelpCircle, AlertTriangle, Terminal, Zap, DollarSign, Lock, Bug } from 'lucide-react';
+import {
+  ArrowLeft,
+  HelpCircle,
+  AlertTriangle,
+  Terminal,
+  Zap,
+  DollarSign,
+  Lock,
+  Bug,
+} from 'lucide-react';
 
 const faqs = [
   {
@@ -384,7 +393,7 @@ export default function TroubleshootingPage() {
           </div>
           <p className="text-lg text-foreground-secondary">
             Common issues and their solutions. Can&apos;t find your answer?
-            Check the CLI doctor command or join our Discord.
+            Check the CLI doctor command or contact our team.
           </p>
           <div className="mt-4 code-block font-mono text-sm">
             npx aicofounder doctor
@@ -401,7 +410,9 @@ export default function TroubleshootingPage() {
           <div className="flex items-start gap-4">
             <AlertTriangle className="h-6 w-6 text-yellow-500 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-yellow-500 mb-1">Quick Diagnostic</h3>
+              <h3 className="font-bold text-yellow-500 mb-1">
+                Quick Diagnostic
+              </h3>
               <p className="text-foreground-secondary mb-3">
                 Run the doctor command to diagnose common issues:
               </p>
@@ -409,7 +420,8 @@ export default function TroubleshootingPage() {
                 npx aicofounder doctor
               </div>
               <p className="text-foreground-secondary mt-3 text-sm">
-                This checks: API keys, dependencies, configuration, and connectivity.
+                This checks: API keys, dependencies, configuration, and
+                connectivity.
               </p>
             </div>
           </div>
@@ -431,10 +443,7 @@ export default function TroubleshootingPage() {
 
             <div className="space-y-4">
               {section.items.map((item, iIndex) => (
-                <details
-                  key={iIndex}
-                  className="card group"
-                >
+                <details key={iIndex} className="card group">
                   <summary className="cursor-pointer font-semibold list-none flex items-center justify-between">
                     {item.question}
                     <span className="text-foreground-secondary group-open:rotate-180 transition-transform">
@@ -462,22 +471,18 @@ export default function TroubleshootingPage() {
             Our community is here to help you succeed.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link
-              href="https://discord.gg/cofounder"
-              target="_blank"
-              className="btn-primary"
-            >
-              Join Discord
+            <Link href="/contact" className="btn-primary">
+              Contact the team
             </Link>
             <Link
-              href="https://github.com/waymaker-ai/cofounder/issues"
+              href="https://github.com/waymaker-ai/ranavibe/issues"
               target="_blank"
               className="btn-secondary"
             >
               Open an Issue
             </Link>
             <Link
-              href="https://github.com/waymaker-ai/cofounder/discussions"
+              href="https://github.com/waymaker-ai/ranavibe/issues"
               target="_blank"
               className="btn-secondary"
             >

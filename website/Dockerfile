@@ -12,16 +12,17 @@ RUN npm exec -- vitest run --globals --maxWorkers=2 --minWorkers=1 src playgroun
 RUN npm run build && mkdir /downloads && npm pack --ignore-scripts --pack-destination /downloads
 WORKDIR /consumer
 COPY website/app/docs/quick-start/example.mjs ./
+COPY website/app/playground/tool-examples.mjs website/app/playground/verify-examples.mjs ./
 RUN npm init -y >/dev/null && npm install --ignore-scripts --no-audit --no-fund /downloads/*.tgz && \
     node --input-type=module -e "import {example} from './example.mjs'; process.stdout.write(example)" > check.mjs && \
     node --input-type=module -e "import {channels} from './example.mjs'; process.stdout.write(channels)" > channels.mjs && \
-    node check.mjs && node channels.mjs && node -e "require('@waymakerai/aicofounder-guard').createGuard()" && \
+    node check.mjs && node channels.mjs && node verify-examples.mjs && node -e "require('@waymakerai/aicofounder-guard').createGuard()" && \
     cd /downloads && sha256sum *.tgz > SHA256SUMS.txt
 
 FROM node:22-slim AS build
 WORKDIR /app
-COPY website/package.json ./
-RUN npm install --no-fund --no-audit
+COPY website/package.json website/package-lock.json ./
+RUN npm ci --no-fund --no-audit
 COPY website/. .
 COPY --from=guard /downloads/ ./public/downloads/
 # Preserve the exact published bytes for clients pinned to the first preview.

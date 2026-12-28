@@ -198,14 +198,16 @@ export default function MetaGPTComparisonPage() {
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
             MetaGPT pioneered multi-agent frameworks but requires Python and
-            complex OOP patterns. CoFounder brings the same power to TypeScript with
-            a simpler API.
+            complex OOP patterns. CoFounder brings the same power to TypeScript
+            with a simpler API.
           </p>
         </div>
 
         <div className="grid md:grid-cols-4 gap-6 mb-16">
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-green-400 mb-2">TypeScript</div>
+            <div className="text-3xl font-bold text-green-400 mb-2">
+              TypeScript
+            </div>
             <div className="text-gray-400">First-class Support</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
@@ -213,11 +215,15 @@ export default function MetaGPTComparisonPage() {
             <div className="text-gray-400">Orchestration Patterns</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-purple-400 mb-2">Built-in</div>
+            <div className="text-3xl font-bold text-purple-400 mb-2">
+              Built-in
+            </div>
             <div className="text-gray-400">State Management</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-orange-400 mb-2">Simpler</div>
+            <div className="text-3xl font-bold text-orange-400 mb-2">
+              Simpler
+            </div>
             <div className="text-gray-400">Learning Curve</div>
           </div>
         </div>
@@ -265,15 +271,23 @@ export default function MetaGPTComparisonPage() {
               <thead>
                 <tr className="border-b border-gray-800">
                   <th className="py-4 px-4 font-semibold">Feature</th>
-                  <th className="py-4 px-4 font-semibold text-center">CoFounder</th>
-                  <th className="py-4 px-4 font-semibold text-center">MetaGPT</th>
+                  <th className="py-4 px-4 font-semibold text-center">
+                    CoFounder
+                  </th>
+                  <th className="py-4 px-4 font-semibold text-center">
+                    MetaGPT
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-gray-400">
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Primary Language</td>
-                  <td className="py-4 px-4 text-center text-green-400">TypeScript</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Python</td>
+                  <td className="py-4 px-4 text-center text-green-400">
+                    TypeScript
+                  </td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Python
+                  </td>
                 </tr>
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Multi-agent orchestration</td>
@@ -293,17 +307,25 @@ export default function MetaGPTComparisonPage() {
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Event system</td>
                   <td className="py-4 px-4 text-center text-green-400">✓</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Limited</td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Limited
+                  </td>
                 </tr>
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Web deployment</td>
-                  <td className="py-4 px-4 text-center text-green-400">Native</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">FastAPI</td>
+                  <td className="py-4 px-4 text-center text-green-400">
+                    Native
+                  </td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    FastAPI
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-4 px-4">Learning curve</td>
                   <td className="py-4 px-4 text-center text-green-400">Easy</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Steep</td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Steep
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -311,10 +333,14 @@ export default function MetaGPTComparisonPage() {
         </div>
 
         <div className="mt-16 p-8 rounded-2xl border border-gray-800 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
-          <h2 className="text-2xl font-semibold mb-6">When to Choose CoFounder</h2>
+          <h2 className="text-2xl font-semibold mb-6">
+            When to Choose CoFounder
+          </h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div>
-              <h3 className="text-lg font-medium text-green-400 mb-4">Choose CoFounder if you:</h3>
+              <h3 className="text-lg font-medium text-green-400 mb-4">
+                Choose CoFounder if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-1">✓</span>
@@ -339,7 +365,9 @@ export default function MetaGPTComparisonPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-lg font-medium text-yellow-400 mb-4">Choose MetaGPT if you:</h3>
+              <h3 className="text-lg font-medium text-yellow-400 mb-4">
+                Choose MetaGPT if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-yellow-400 mt-1">•</span>
@@ -364,7 +392,7 @@ export default function MetaGPTComparisonPage() {
 
         <div className="mt-16 text-center">
           <Link
-            href="https://github.com/waymaker-ai/cofounder"
+            href="https://github.com/waymaker-ai/ranavibe"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
           >
             Try CoFounder Now

@@ -2,7 +2,18 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Link2, Bot, Shield, Blocks, Server, Cloud, Cpu, Plug } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Link2,
+  Bot,
+  Shield,
+  Blocks,
+  Server,
+  Cloud,
+  Cpu,
+  Plug,
+} from 'lucide-react';
 
 export default function IntegrationsPage() {
   return (
@@ -22,8 +33,9 @@ export default function IntegrationsPage() {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Integrations</h1>
           <p className="text-lg text-foreground-secondary mb-12">
-            Connect CoFounder with popular AI frameworks, web frameworks, cloud providers, and
-            development tools. Each integration includes full code examples.
+            Connect CoFounder with popular AI frameworks, web frameworks, cloud
+            providers, and development tools. Each integration includes full
+            code examples.
           </p>
         </motion.div>
 
@@ -39,9 +51,13 @@ export default function IntegrationsPage() {
             Anthropic Agent SDK
           </h2>
           <p className="text-foreground-secondary mb-4">
-            The <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-agent-sdk</code> package
-            provides an audit interceptor that wraps Anthropic Agent SDK calls with CoFounder guardrails,
-            cost tracking, and compliance checks.
+            The{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-agent-sdk
+            </code>{' '}
+            package provides an audit interceptor that wraps Anthropic Agent SDK
+            calls with CoFounder guardrails, cost tracking, and compliance
+            checks.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { AuditInterceptor } from '@waymakerai/aicofounder-agent-sdk';
@@ -88,10 +104,13 @@ console.log(response.auditEntry);     // Full audit log entry`}</pre>
             OpenClaw Integration
           </h2>
           <p className="text-foreground-secondary mb-4">
-            OpenClaw is an open standard for AI agent guardrails.
-            The <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-openclaw</code> package
-            provides a full OpenClaw skill, a bridge for Express/Fastify middleware, and hook-based lifecycle
-            integration for any agent framework.
+            OpenClaw is an open standard for AI agent guardrails. The{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-openclaw
+            </code>{' '}
+            package provides a full OpenClaw skill, a bridge for Express/Fastify
+            middleware, and hook-based lifecycle integration for any agent
+            framework.
           </p>
 
           <h3 className="text-xl font-semibold mb-3 mt-6">OpenClaw Skill</h3>
@@ -138,7 +157,9 @@ const toolResult = await skill.hooks.beforeToolCall(
 );`}</pre>
           </div>
 
-          <h3 className="text-xl font-semibold mb-3 mt-8">OpenClaw Bridge (Express/Fastify Middleware)</h3>
+          <h3 className="text-xl font-semibold mb-3 mt-8">
+            OpenClaw Bridge (Express/Fastify Middleware)
+          </h3>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { createOpenClawBridge } from '@waymakerai/aicofounder-openclaw';
 import express from 'express';
@@ -190,8 +211,11 @@ app.get('/api/guard/report', bridge.reportHandler());`}</pre>
             LangChain Adapter
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Wrap LangChain chains and agents with CoFounder guardrails using
-            the <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-langchain</code> package.
+            Wrap LangChain chains and agents with CoFounder guardrails using the{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-langchain
+            </code>{' '}
+            package.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { CoFounderLangChainGuard } from '@waymakerai/aicofounder-langchain';
@@ -243,8 +267,11 @@ console.log(guardCallback.lastResult);`}</pre>
             CrewAI Adapter
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Add guardrails to CrewAI multi-agent workflows with
-            the <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-crewai</code> package.
+            Add guardrails to CrewAI multi-agent workflows with the{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-crewai
+            </code>{' '}
+            package.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { CoFounderCrewGuard } from '@waymakerai/aicofounder-crewai';
@@ -286,8 +313,9 @@ console.log(crewResult.guardEvents);     // All guard events from execution`}</p
             Express &amp; Fastify Middleware
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Use CoFounder as middleware in any Node.js web framework. The guard middleware
-            intercepts requests, checks for PII and injection attacks, and optionally blocks unsafe content.
+            Use CoFounder as middleware in any Node.js web framework. The guard
+            middleware intercepts requests, checks for PII and injection
+            attacks, and optionally blocks unsafe content.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`// Express middleware
@@ -344,7 +372,8 @@ fastify.post('/api/chat', async (request, reply) => {
             Next.js API Routes
           </h2>
           <p className="text-foreground-secondary mb-4">
-            Use CoFounder guardrails in Next.js App Router API routes and Server Actions.
+            Use CoFounder guardrails in Next.js App Router API routes and Server
+            Actions.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`// app/api/chat/route.ts
@@ -410,8 +439,9 @@ export async function POST(request: Request) {
             Vercel Edge Functions
           </h2>
           <p className="text-foreground-secondary mb-4">
-            CoFounder&apos;s guard system is lightweight and works in edge runtimes. Use it in Vercel
-            Edge Functions for low-latency AI guardrails at the edge.
+            CoFounder&apos;s guard system is lightweight and works in edge
+            runtimes. Use it in Vercel Edge Functions for low-latency AI
+            guardrails at the edge.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`// app/api/chat/route.ts
@@ -474,9 +504,13 @@ export async function POST(request: Request) {
             AWS Bedrock Adapter
           </h2>
           <p className="text-foreground-secondary mb-4">
-            The <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-adapters</code> package
-            includes a Bedrock adapter that normalizes AWS Bedrock API calls to CoFounder&apos;s
-            standard interface with built-in cost tracking.
+            The{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-adapters
+            </code>{' '}
+            package includes a Bedrock adapter that normalizes AWS Bedrock API
+            calls to CoFounder&apos;s standard interface with built-in cost
+            tracking.
           </p>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { BedrockAdapter } from '@waymakerai/aicofounder-adapters';
@@ -545,96 +579,33 @@ if (guardResult.proceed) {
             MCP (Model Context Protocol)
           </h2>
           <p className="text-foreground-secondary mb-4">
-            CoFounder includes both an MCP server (for use with Claude Desktop, Cursor, and other MCP
-            clients) and an MCP client for connecting to external tool servers.
-            The <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-mcp</code> and <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">@waymakerai/aicofounder-mcp-server</code> packages
-            provide both sides.
+            CoFounder includes both an MCP server (for use with Claude Desktop,
+            Cursor, and other MCP clients) and an MCP client for connecting to
+            external tool servers. The{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-mcp
+            </code>{' '}
+            and{' '}
+            <code className="px-2 py-1 rounded bg-background-secondary font-mono text-sm">
+              @waymakerai/aicofounder-mcp-server
+            </code>{' '}
+            packages provide both sides.
           </p>
 
-          <h3 className="text-xl font-semibold mb-3 mt-6">MCP Server (for Claude Desktop / Cursor)</h3>
-          <div className="code-block font-mono text-sm overflow-x-auto">
-            <pre>{`import { MCPServer } from '@waymakerai/aicofounder-mcp';
-
-const server = new MCPServer({
-  name: 'cofounder-guard',
-  version: '1.0.0',
-});
-
-// Register guard tools that Claude Desktop can call
-server.addTool({
-  name: 'guard_check',
-  description: 'Check text for PII, injection attacks, and toxicity',
-  inputSchema: {
-    text: { type: 'string', description: 'Text to check' },
-    mode: { type: 'string', description: 'detect | redact | block' },
-  },
-  handler: async ({ text, mode }) => {
-    const skill = createOpenClawSkill({ pii: mode || 'detect' });
-    const result = await skill.hooks.beforeMessage(
-      { role: 'user', content: text },
-      {}
-    );
-    return result.guardResult;
-  },
-});
-
-server.addTool({
-  name: 'compliance_check',
-  description: 'Check AI output for compliance violations',
-  inputSchema: {
-    input: { type: 'string' },
-    output: { type: 'string' },
-    frameworks: { type: 'array', items: { type: 'string' } },
-  },
-  handler: async ({ input, output, frameworks }) => {
-    // Run compliance check
-    const enforcer = new ComplianceEnforcer({ enableAllPresets: true });
-    return await enforcer.enforce(input, output, { input, output });
-  },
-});
-
-// Expose resources
-server.addResource({
-  name: 'guard_report',
-  description: 'Current guard statistics and metrics',
-  handler: async () => skill.getReport(),
-});
-
-// Start server (stdio transport for Claude Desktop)
-await server.start();`}</pre>
-          </div>
-
-          <h3 className="text-xl font-semibold mb-3 mt-8">Claude Desktop Configuration</h3>
-          <div className="code-block font-mono text-sm overflow-x-auto">
-            <pre>{`// claude_desktop_config.json
-{
-  "mcpServers": {
-    "cofounder-guard": {
-      "command": "npx",
-      "args": ["@waymakerai/aicofounder-mcp-server"],
-      "env": {
-        "COFOUNDER_PII_MODE": "redact",
-        "COFOUNDER_INJECTION_SENSITIVITY": "high"
-      }
-    }
-  }
-}
-
-// Cursor .cursor/mcp.json
-{
-  "mcpServers": {
-    "cofounder-guard": {
-      "command": "npx",
-      "args": ["@waymakerai/aicofounder-mcp-server"],
-      "env": {
-        "COFOUNDER_PII_MODE": "detect"
-      }
-    }
-  }
-}`}</pre>
-          </div>
-
-          <h3 className="text-xl font-semibold mb-3 mt-8">MCP Client (Connecting to External Servers)</h3>
+          <h3 className="text-xl font-semibold mb-3 mt-6">
+            Connect the local server
+          </h3>
+          <p className="mb-4">
+            Build the server and Core together, then use a compatible client to
+            launch the local process over stdio. Check the connection with
+            fictional data before enabling a tool.
+          </p>
+          <Link className="btn-primary" href="/docs/mcp">
+            Follow the MCP setup guide
+          </Link>
+          <h3 className="text-xl font-semibold mb-3 mt-8">
+            MCP Client (Connecting to External Servers)
+          </h3>
           <div className="code-block font-mono text-sm overflow-x-auto">
             <pre>{`import { MCPClient } from '@waymakerai/aicofounder-mcp';
 
@@ -666,14 +637,31 @@ const config = await client.readResource('app-config');`}</pre>
           transition={{ delay: 0.55 }}
           className="mb-12"
         >
-          <h2 className="text-2xl font-bold mb-6">All Supported Integrations</h2>
+          <h2 className="text-2xl font-bold mb-6">
+            All Supported Integrations
+          </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              'Anthropic SDK', 'OpenAI SDK', 'LangChain', 'CrewAI',
-              'AWS Bedrock', 'Azure OpenAI', 'Google Vertex', 'Hugging Face',
-              'Express.js', 'Fastify', 'Next.js', 'Vercel Edge',
-              'MCP Protocol', 'Supabase', 'Sentry', 'W&B',
-              'Datadog', 'Prometheus', 'Grafana', 'Slack',
+              'Anthropic SDK',
+              'OpenAI SDK',
+              'LangChain',
+              'CrewAI',
+              'AWS Bedrock',
+              'Azure OpenAI',
+              'Google Vertex',
+              'Hugging Face',
+              'Express.js',
+              'Fastify',
+              'Next.js',
+              'Vercel Edge',
+              'MCP Protocol',
+              'Supabase',
+              'Sentry',
+              'W&B',
+              'Datadog',
+              'Prometheus',
+              'Grafana',
+              'Slack',
             ].map((name) => (
               <div
                 key={name}

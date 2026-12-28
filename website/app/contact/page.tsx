@@ -16,26 +16,28 @@ const contactOptions = [
   {
     icon: Mail,
     title: 'Enterprise & Sales',
-    description: 'SSO, RBAC, compliance, custom deployments, and volume licensing.',
+    description:
+      'SSO, RBAC, compliance, custom deployments, and volume licensing.',
     action: 'sales@waymaker.cx',
     href: 'mailto:sales@waymaker.cx',
     label: 'Contact Sales',
   },
   {
     icon: MessageSquare,
-    title: 'Community',
-    description: 'Join our Discord for support, feature requests, and discussions.',
-    action: 'Discord',
-    href: 'https://discord.gg/cofounder',
-    label: 'Join Discord',
-    external: true,
+    title: 'Engineering journal',
+    description:
+      'Read practical guides on agent safety, testing and human review.',
+    action: 'Journal',
+    href: '/blog',
+    label: 'Read the journal',
   },
   {
     icon: Github,
     title: 'Bug Reports & Features',
-    description: 'Found a bug or have a feature request? Open an issue on GitHub.',
+    description:
+      'Found a bug or have a feature request? Open an issue on GitHub.',
     action: 'GitHub Issues',
-    href: 'https://github.com/waymaker-ai/cofounder/issues',
+    href: 'https://github.com/waymaker-ai/ranavibe/issues',
     label: 'Open Issue',
     external: true,
   },
@@ -52,8 +54,8 @@ export default function ContactPage() {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-6">Get in Touch</h1>
           <p className="text-lg text-foreground-secondary max-w-2xl mx-auto">
-            Whether you&apos;re evaluating CoFounder for your team or need help with an
-            integration, we&apos;d love to hear from you.
+            Whether you&apos;re evaluating CoFounder for your team or need help
+            with an integration, we&apos;d love to hear from you.
           </p>
         </motion.div>
 

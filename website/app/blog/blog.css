@@ -1,1 +1,159 @@
-.engineering-journal{max-width:1120px;margin:auto;padding:64px 24px 96px}.engineering-journal h1{font-size:clamp(36px,6vw,64px);line-height:1.08;letter-spacing:-.04em;margin:20px 0}.engineering-journal .ej-deck{font-size:20px;line-height:1.6;max-width:750px}.engineering-journal .ej-meta{font-size:14px;opacity:.75;margin:18px 0}.engineering-journal .ej-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}.engineering-journal .ej-card{border:1px solid #8892a466;border-radius:16px;overflow:hidden;display:block;color:inherit;text-decoration:none}.engineering-journal .ej-card div{padding:24px}.engineering-journal .ej-card h2{font-size:24px;line-height:1.25;margin:10px 0}.engineering-journal .ej-card p{line-height:1.6}.engineering-journal img{display:block;width:100%;height:auto}.engineering-journal figure{margin:32px 0}.engineering-journal figcaption{font-size:13px;opacity:.7;margin-top:10px}.engineering-journal .ej-body{max-width:760px;margin:40px auto;font-size:18px;line-height:1.8}.engineering-journal .ej-body h2{font-size:30px;line-height:1.25;margin:44px 0 16px;letter-spacing:-.02em}.engineering-journal .ej-body h3{font-size:21px;margin:28px 0 10px}.engineering-journal .ej-body p{margin:18px 0}.engineering-journal .ej-body ul{padding-left:25px;list-style:disc}.engineering-journal .ej-body li{margin:12px 0}.engineering-journal .ej-body a{text-decoration:underline;text-underline-offset:4px}.engineering-journal blockquote{border-left:4px solid #829bd6;padding:12px 24px;margin:28px 0;background:#829bd611}.engineering-journal .ej-answer{border:1px solid #8892a466;padding:24px;border-radius:12px}.engineering-journal .ej-answer h2{margin-top:0}.engineering-journal .ej-toc{border-block:1px solid #8892a466;padding:18px 0;margin:28px 0}.engineering-journal summary{cursor:pointer;font-weight:600}.engineering-journal a:focus-visible{outline:3px solid #829bd6;outline-offset:4px}@media(max-width:850px){.engineering-journal .ej-grid{grid-template-columns:1fr}.engineering-journal{padding:40px 20px 64px}.engineering-journal .ej-body{font-size:17px}}
+.engineering-journal {
+  width: min(1150px, 90%);
+  margin: auto;
+  padding: clamp(44px, 6vw, 84px) 0 96px;
+}
+.engineering-journal h1 {
+  font-size: clamp(36px, 5.2vw, 72px);
+  font-weight: 630;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+  max-width: 26ch;
+}
+.engineering-journal .ej-deck {
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.6;
+  max-width: 760px;
+  color: hsl(var(--foreground-secondary));
+}
+.ej-meta {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  color: hsl(var(--accent));
+  margin: 18px 0;
+}
+.ej-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+.ej-grid.ej-compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ej-card {
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+.ej-card div {
+  padding: clamp(18px, 2vw, 26px);
+}
+.ej-card h2 {
+  font-size: 1.43rem;
+  line-height: 1.24;
+  font-weight: 620;
+  margin: 10px 0;
+}
+.ej-compact h2 {
+  font-size: 1.24rem;
+}
+.ej-card p:not(.ej-meta) {
+  line-height: 1.6;
+  color: hsl(var(--foreground-secondary));
+}
+.ej-card .ej-meta {
+  margin: 0;
+}
+.ej-card .ej-meta:last-child {
+  margin: 17px 0 0;
+}
+.ej-card img,
+.engineering-journal figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1400/788;
+  object-fit: cover;
+}
+article.engineering-journal > :is(a, p, h1, figure) {
+  display: block;
+  max-width: 830px;
+  margin-inline: auto;
+}
+.engineering-journal figure {
+  margin-block: 32px;
+}
+.engineering-journal figure img {
+  border-radius: 20px;
+}
+.engineering-journal figcaption {
+  font-size: 14px;
+  color: hsl(var(--foreground-secondary));
+  margin-top: 10px;
+}
+.ej-body {
+  max-width: 740px;
+  margin: 40px auto 72px;
+  font-size: clamp(1.04rem, 2vw, 1.16rem);
+  line-height: 1.77;
+}
+.ej-body h2 {
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 640;
+  line-height: 1.2;
+  margin: 44px 0 16px;
+}
+.ej-body h3 {
+  font-size: 21px;
+  font-weight: 610;
+  margin: 28px 0 10px;
+}
+.ej-body p {
+  margin: 18px 0;
+}
+.ej-body ul,
+.ej-body ol {
+  padding-left: 25px;
+  list-style: disc;
+}
+.ej-body ol {
+  list-style: decimal;
+}
+.ej-body li {
+  margin: 12px 0;
+}
+.ej-body a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: hsl(var(--accent));
+}
+.ej-body blockquote {
+  border-left: 4px solid hsl(var(--accent));
+  padding: 12px 24px;
+  margin: 28px 0;
+  background: var(--wash);
+}
+.ej-answer {
+  background: var(--wash);
+  border-radius: 17px;
+  padding: 25px;
+}
+.ej-answer h2 {
+  margin-top: 0;
+  font-size: 1.35rem;
+}
+.ej-answer p {
+  margin: 0;
+}
+.ej-toc {
+  margin-top: 24px;
+  padding: 15px 0;
+  border-block: 1px solid hsl(var(--border));
+}
+.ej-toc summary {
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .ej-grid,
+  .ej-grid.ej-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 610px) {
+  .ej-grid,
+  .ej-grid.ej-compact {
+    grid-template-columns: 1fr;
+  }
+}

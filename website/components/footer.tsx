@@ -1,208 +1,82 @@
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 
-interface FooterLink {
-  label: string;
-  href: string;
-  external?: boolean;
-}
-
-interface FooterSection {
-  title: string;
-  links: FooterLink[];
-}
-
-const footerLinks: Record<string, FooterSection> = {
-  product: {
-    title: 'Product',
-    links: [
-      { label: 'Features', href: '/#features' },
-      { label: 'Pricing', href: '/pricing' },
-      { label: 'Guardrails playground', href: '/playground' },
-      { label: 'CLI', href: '/docs/cli' },
-    ],
-  },
-  docs: {
-    title: 'Documentation',
-    links: [
-      { label: 'Quick Start', href: '/docs/quick-start' },
-      { label: 'Packages', href: '/docs/packages' },
-      { label: 'API Reference', href: '/docs/api' },
-      { label: 'Training', href: '/training' },
-    ],
-  },
-  resources: {
-    title: 'Resources',
-    links: [
-      { label: 'Engineering Journal', href: '/blog' },
-      {
-        label: 'GitHub',
-        href: 'https://github.com/waymaker-ai/ranavibe',
-        external: true,
-      },
-      {
-        label: 'npm',
-        href: 'https://www.npmjs.com/org/waymakerai',
-        external: true,
-      },
-      {
-        label: 'Discord',
-        href: 'https://discord.gg/cofounder',
-        external: true,
-      },
-      { label: 'Contact', href: 'mailto:hello@waymaker.cx', external: true },
-    ],
-  },
-  company: {
-    title: 'Company',
-    links: [
-      { label: 'Waymaker', href: 'https://waymaker.cx', external: true },
-      { label: 'Blog', href: 'https://waymaker.cx/blog', external: true },
-      { label: 'Careers', href: 'https://waymaker.cx/careers', external: true },
-      { label: 'Privacy', href: '/privacy' },
-    ],
-  },
+const columns = {
+  Explore: [
+    ['Playground', '/playground'],
+    ['Launch checklist', '/checklist'],
+    ['Compare', '/compare'],
+    ['Case studies', '/case-studies'],
+    ['Pricing', '/pricing'],
+  ],
+  Developers: [
+    ['Quick start', '/docs/quick-start'],
+    ['Local MCP', '/docs/mcp'],
+    ['CLI', '/docs/cli'],
+    ['API reference', '/docs/api'],
+    ['Packages', '/docs/packages'],
+  ],
+  Resources: [
+    ['Engineering journal', '/blog'],
+    ['Training', '/training'],
+    ['GitHub', 'https://github.com/waymaker-ai/ranavibe'],
+    ['npm', 'https://www.npmjs.com/org/waymakerai'],
+    ['LinkedIn', 'https://linkedin.com/company/waymaker-ai'],
+  ],
+  Company: [
+    ['About', '/about'],
+    ['Waymaker', 'https://waymaker.cx'],
+    ['Careers on SouthFLAI', 'https://southflai.com/jobs'],
+    ['Contact', '/contact'],
+    ['Privacy', '/privacy'],
+  ],
 };
-
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="container-wide py-12 md:py-16">
-        {/* Newsletter Section */}
-        <div className="mb-12 pb-12 border-b border-border">
-          <div className="max-w-xl mx-auto text-center">
-            <h3 className="text-xl font-bold mb-2">Stay Updated</h3>
-            <p className="text-foreground-secondary mb-4">
-              Get the latest CoFounder updates, tutorials, and AI development
-              tips.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto justify-center">
-              <a
-                href="https://discord.gg/cofounder"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary px-6 py-2 whitespace-nowrap text-center"
-              >
-                Join our Discord
-              </a>
-              <a
-                href="https://x.com/ashleykaysai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary px-4 py-2 text-center"
-              >
-                Follow @ashleykaysai on X
-              </a>
-            </div>
+    <footer className="cf-footer">
+      <div className="cf-wrap">
+        <div className="cf-footlinks">
+          <div>
+            <Link href="/" className="cf-brand">
+              <span aria-hidden="true" />
+              CoFounder
+            </Link>
+            <p>Open-source AI guardrails by Waymaker.</p>
+            <a href="https://x.com/ashleykaysai">
+              Follow @ashleykaysai on X <ArrowUpRight size={14} />
+            </a>
           </div>
-        </div>
-
-        {/* Links Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-          {Object.entries(footerLinks).map(([key, section]) => (
-            <div key={key}>
-              <h3 className="font-semibold mb-4">{section.title}</h3>
-              <ul className="space-y-3">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      target={link.external ? '_blank' : undefined}
-                      rel={link.external ? 'noopener noreferrer' : undefined}
-                      className="text-sm text-foreground-secondary hover:text-foreground transition-colors"
-                    >
-                      {link.label}
-                      {link.external && (
-                        <svg
-                          className="inline-block ml-1 h-3 w-3"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          {Object.entries(columns).map(([column, links]) => (
+            <div key={column}>
+              <h2>{column}</h2>
+              {links.map(([label, href]) => (
+                <Link key={href} href={href}>
+                  {label}
+                  {href.startsWith('https') && (
+                    <ArrowUpRight aria-hidden="true" size={13} />
+                  )}
+                </Link>
+              ))}
             </div>
           ))}
         </div>
-
-        {/* Bottom Section */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold gradient-text">CoFounder</span>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gradient-to-r from-gradient-from to-gradient-to text-white">
-              BETA
-            </span>
-            <span className="text-sm text-foreground-secondary">
-              © {new Date().getFullYear()} Waymaker AI. MIT License.
-            </span>
-          </div>
-          <div className="text-sm text-foreground-secondary">
-            Created by Ashley Kays, Christian Moore & Charles Kays
-          </div>
-
-          <div className="flex items-center space-x-6">
-            {/* Twitter/X */}
-            <Link
-              href="https://x.com/ashleykaysai"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground-secondary hover:text-foreground transition-colors"
-              aria-label="Follow @ashleykaysai on X"
+        <div className="cf-footline">
+          <span>© {new Date().getFullYear()} Waymaker AI · MIT License</span>
+          <a
+            href="https://x.com/ashleykaysai"
+            className="cf-icon"
+            aria-label="Follow @ashleykaysai on X"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
             >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </Link>
-            {/* GitHub */}
-            <Link
-              href="https://github.com/waymaker-ai/ranavibe"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground-secondary hover:text-foreground transition-colors"
-              aria-label="GitHub"
-            >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  fillRule="evenodd"
-                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </Link>
-            {/* LinkedIn */}
-            <Link
-              href="https://linkedin.com/company/waymaker-ai"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground-secondary hover:text-foreground transition-colors"
-              aria-label="LinkedIn"
-            >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-              </svg>
-            </Link>
-            {/* Discord */}
-            <Link
-              href="https://discord.gg/cofounder"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground-secondary hover:text-foreground transition-colors"
-              aria-label="Discord"
-            >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
-              </svg>
-            </Link>
-          </div>
+              <path d="M18.9 2H22l-7.2 8.2L23.3 22h-6.6l-5.2-7.1L5.3 22H2.2l7.9-9L2 2h6.8l4.7 6.3zM17.8 20h1.8L7.8 3.9H5.9z" />
+            </svg>
+          </a>
         </div>
       </div>
     </footer>

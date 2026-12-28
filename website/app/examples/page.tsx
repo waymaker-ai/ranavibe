@@ -2,15 +2,29 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Code, MessageSquare, FileText, Search, Brain, Sparkles, ExternalLink, Copy } from 'lucide-react';
+import {
+  Code,
+  MessageSquare,
+  FileText,
+  Search,
+  Brain,
+  Sparkles,
+  ExternalLink,
+  Copy,
+} from 'lucide-react';
 import { useState } from 'react';
 
 const examples = [
   {
     title: 'AI Chatbot with RAG',
-    description: 'Build a knowledge-grounded chatbot that answers questions from your documentation',
+    description:
+      'Build a knowledge-grounded chatbot that answers questions from your documentation',
     icon: MessageSquare,
-    tags: ['@waymakerai/aicofounder-rag', '@waymakerai/aicofounder-prompts', 'Next.js'],
+    tags: [
+      '@waymakerai/aicofounder-rag',
+      '@waymakerai/aicofounder-prompts',
+      'Next.js',
+    ],
     code: `import { RAGPresets } from '@waymakerai/aicofounder-rag';
 import { PromptManager } from '@waymakerai/aicofounder-prompts';
 
@@ -47,7 +61,8 @@ export async function chat(question: string) {
   },
   {
     title: 'Document Summarizer',
-    description: 'Summarize long documents with customizable styles and automatic caching',
+    description:
+      'Summarize long documents with customizable styles and automatic caching',
     icon: FileText,
     tags: ['@waymakerai/aicofounder-helpers', 'Caching'],
     code: `import { summarize, extract } from '@waymakerai/aicofounder-helpers';
@@ -71,7 +86,8 @@ console.log(keyPoints);`,
   },
   {
     title: 'Email Classifier',
-    description: 'Automatically classify and route incoming emails to the right department',
+    description:
+      'Automatically classify and route incoming emails to the right department',
     icon: Brain,
     tags: ['@waymakerai/aicofounder-helpers', 'Classification'],
     code: `import { classify, extract, sentiment } from '@waymakerai/aicofounder-helpers';
@@ -106,7 +122,8 @@ async function processEmail(email: string) {
   },
   {
     title: 'Multi-Language Support',
-    description: 'Translate content to multiple languages with preserved formatting',
+    description:
+      'Translate content to multiple languages with preserved formatting',
     icon: Sparkles,
     tags: ['@waymakerai/aicofounder-helpers', 'Translation'],
     code: `import { translate, rewrite } from '@waymakerai/aicofounder-helpers';
@@ -280,7 +297,9 @@ export default function ExamplesPage() {
                   )}
                 </button>
                 <div className="code-block font-mono text-sm overflow-x-auto">
-                  <pre className="text-foreground-secondary">{example.code}</pre>
+                  <pre className="text-foreground-secondary">
+                    {example.code}
+                  </pre>
                 </div>
               </div>
             </motion.div>
@@ -297,7 +316,7 @@ export default function ExamplesPage() {
             Want more examples? Check out our GitHub repository
           </p>
           <Link
-            href="https://github.com/waymaker-ai/cofounder/tree/main/examples"
+            href="https://github.com/waymaker-ai/ranavibe/tree/main/examples"
             target="_blank"
             className="btn-primary px-6 py-3 inline-flex items-center"
           >

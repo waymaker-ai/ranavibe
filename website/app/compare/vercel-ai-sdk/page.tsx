@@ -93,8 +93,9 @@ export default function VercelAIComparisonPage() {
             CoFounder vs Vercel AI SDK
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            Vercel AI SDK is great for getting started. CoFounder builds on those patterns
-            and adds everything you need for production: testing, security, observability, and more.
+            Vercel AI SDK is great for getting started. CoFounder builds on
+            those patterns and adds everything you need for production: testing,
+            security, observability, and more.
           </p>
         </div>
 
@@ -122,8 +123,12 @@ export default function VercelAIComparisonPage() {
             <thead className="bg-gray-900">
               <tr>
                 <th className="py-4 px-6 text-left font-semibold">Feature</th>
-                <th className="py-4 px-6 text-center font-semibold">Vercel AI</th>
-                <th className="py-4 px-6 text-center font-semibold">CoFounder</th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  Vercel AI
+                </th>
+                <th className="py-4 px-6 text-center font-semibold">
+                  CoFounder
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -196,7 +201,9 @@ const response = await cofounder
           </div>
 
           <div>
-            <h2 className="text-2xl font-semibold mb-6">Extra Features You Get</h2>
+            <h2 className="text-2xl font-semibold mb-6">
+              Extra Features You Get
+            </h2>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50">
                 <h3 className="text-lg font-medium mb-3">Cost Tracking</h3>
@@ -254,7 +261,7 @@ const tracer = createTracer();
           </p>
           <div className="flex justify-center gap-4">
             <Link
-              href="https://github.com/waymaker-ai/cofounder"
+              href="https://github.com/waymaker-ai/ranavibe"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
             >
               Get Started

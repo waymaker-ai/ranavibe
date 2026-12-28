@@ -232,7 +232,9 @@ export default function CrewAIComparisonPage() {
             <div className="text-gray-400">State Transactions</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
-            <div className="text-3xl font-bold text-purple-400 mb-2">Simple</div>
+            <div className="text-3xl font-bold text-purple-400 mb-2">
+              Simple
+            </div>
             <div className="text-gray-400">Tool Creation</div>
           </div>
           <div className="p-6 rounded-xl border border-gray-800 bg-gray-900/50 text-center">
@@ -284,20 +286,30 @@ export default function CrewAIComparisonPage() {
               <thead>
                 <tr className="border-b border-gray-800">
                   <th className="py-4 px-4 font-semibold">Feature</th>
-                  <th className="py-4 px-4 font-semibold text-center">CoFounder</th>
-                  <th className="py-4 px-4 font-semibold text-center">CrewAI</th>
+                  <th className="py-4 px-4 font-semibold text-center">
+                    CoFounder
+                  </th>
+                  <th className="py-4 px-4 font-semibold text-center">
+                    CrewAI
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-gray-400">
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Primary Language</td>
-                  <td className="py-4 px-4 text-center text-green-400">TypeScript</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Python</td>
+                  <td className="py-4 px-4 text-center text-green-400">
+                    TypeScript
+                  </td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Python
+                  </td>
                 </tr>
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">True parallel execution</td>
                   <td className="py-4 px-4 text-center text-green-400">✓</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Limited</td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Limited
+                  </td>
                 </tr>
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Sequential pipeline</td>
@@ -321,13 +333,19 @@ export default function CrewAIComparisonPage() {
                 </tr>
                 <tr className="border-b border-gray-800/50">
                   <td className="py-4 px-4">Custom tool creation</td>
-                  <td className="py-4 px-4 text-center text-green-400">Simple</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Separate pkg</td>
+                  <td className="py-4 px-4 text-center text-green-400">
+                    Simple
+                  </td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Separate pkg
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-4 px-4">Event system</td>
                   <td className="py-4 px-4 text-center text-green-400">✓</td>
-                  <td className="py-4 px-4 text-center text-yellow-400">Callbacks</td>
+                  <td className="py-4 px-4 text-center text-yellow-400">
+                    Callbacks
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -335,10 +353,14 @@ export default function CrewAIComparisonPage() {
         </div>
 
         <div className="mt-16 p-8 rounded-2xl border border-gray-800 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
-          <h2 className="text-2xl font-semibold mb-6">When to Choose CoFounder</h2>
+          <h2 className="text-2xl font-semibold mb-6">
+            When to Choose CoFounder
+          </h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div>
-              <h3 className="text-lg font-medium text-green-400 mb-4">Choose CoFounder if you:</h3>
+              <h3 className="text-lg font-medium text-green-400 mb-4">
+                Choose CoFounder if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-1">✓</span>
@@ -363,7 +385,9 @@ export default function CrewAIComparisonPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-lg font-medium text-yellow-400 mb-4">Choose CrewAI if you:</h3>
+              <h3 className="text-lg font-medium text-yellow-400 mb-4">
+                Choose CrewAI if you:
+              </h3>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-start gap-2">
                   <span className="text-yellow-400 mt-1">•</span>
@@ -388,7 +412,7 @@ export default function CrewAIComparisonPage() {
 
         <div className="mt-16 text-center">
           <Link
-            href="https://github.com/waymaker-ai/cofounder"
+            href="https://github.com/waymaker-ai/ranavibe"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors"
           >
             Try CoFounder Now

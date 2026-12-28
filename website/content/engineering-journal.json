@@ -1,6 +1,174 @@
 [
   {
     "site": "cofounder",
+    "topic": "guardrails",
+    "slug": "ai-guardrails-quote-approval",
+    "title": "AI guardrails for a quote that’s ready to send",
+    "description": "Trace one quote from inquiry to outbox. See where to mask an email, require approval and stop a reminder after a customer says no.",
+    "quickAnswer": "Treat drafting and sending as separate permissions. In a sandbox, check that changing the recipient cancels approval and that a customer’s refusal stops future follow-up.",
+    "category": "AI Guardrails",
+    "bodyHtml": "<p>“Thanks for the quote. I’ll talk it over with my partner. Please don’t chase me.” The first two sentences look like a promising lead. The last one changes the job. If your agent schedules a cheerful reminder for Friday, the failure happened before it wrote a single word.</p>\n<h2>Write the decision before the prompt</h2>\n<p>Give the sales lead a test record called Q-108. Set its amount to $480 and its status to draft. Ask what a new employee could do with this record on their first day. They might look up the approved scope, prepare a reply and show it to a manager. They probably couldn’t post the price publicly. Those answers become your first policy.</p>\n<p>In the <a href=\"/playground#tool-title\">tool examples</a>, select each proposed action. Looking up a quote by ID is allowed by this sample policy. Searching by an email address requires review because the input contains a personal detail. Sending a quote requires review for a different reason. It changes something outside the app. Publishing is outside the policy and gets blocked.</p>\n<h2>Separate the draft from the destination</h2>\n<p>Use the fictional address alex@example.org in the playground and inspect the masked text. A draft generator can usually write “Thanks for your inquiry” without seeing the address. Keep the real delivery address in the customer system, where the sending service can retrieve it after checking permissions.</p>\n<p>Show a reviewer exactly what would leave the business. Include the customer record, recipient, amount, expiry and final message. Ask them to approve this version. If someone changes $480 to $840 after approval, discard the earlier approval and show the new version. Build that comparison into the sending service.</p>\n<h2>Test three versions of the same conversation</h2>\n<ol><li><strong>Ready to receive.</strong> The customer asks for the quote. A draft appears. The test outbox stays empty until a reviewer approves the exact message.</li><li><strong>Changed their mind.</strong> The customer declines further contact after approval. Check current preferences just before delivery. The queued reminder should be canceled.</li><li><strong>No reviewer available.</strong> The approval service is offline. Leave the item pending and show the sales lead how to pick it up. Reconnecting should never send a duplicate.</li></ol>\n<p>Record the expected and observed result for each case. An empty outbox is only half the evidence. Check that the right person can find the pending quote, understand the reason and resolve it without starting over.</p>\n<h2>Put the test where the action happens</h2>\n<p>The <a href=\"/docs/quick-start#channels\">Guard examples</a> return decisions your code can use. Your application still owns identity checks, customer preferences, the approval record and delivery. Keep the outbound connection disabled during rehearsal. Repeat every case after changing permissions or swapping a model.</p>",
+    "faq": [
+      {
+        "question": "Does a review result pause my email service?",
+        "answer": "Only if your application acts on it. Route review decisions to a queue and let a separate, authorized step release the approved message."
+      },
+      {
+        "question": "What should I measure first?",
+        "answer": "Count unexpected sends, missed refusals and ordinary requests held unnecessarily. Keep the case totals and the workflow version with those counts."
+      }
+    ],
+    "sources": [
+      {
+        "label": "OWASP — Excessive agency",
+        "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      },
+      {
+        "label": "NIST — AI Risk Management Framework Playbook",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+      }
+    ],
+    "publishedAt": "2026-12-27",
+    "sourcesCheckedAt": "2026-12-27",
+    "minutes": 3,
+    "coverFormat": "png",
+    "imageWidth": 1400,
+    "imageHeight": 788,
+    "imageAlt": "One quote branches into an allowed lookup, a send for review and a blocked publish.",
+    "imageCaption": "The sample policy distinguishes reading, sending and publishing. A real app also checks who is asking and what the customer has agreed to.",
+    "canonical": "https://cofounder.cx/blog/ai-guardrails-quote-approval",
+    "imagePath": "/journal/ai-guardrails-quote-approval.png"
+  },
+  {
+    "site": "cofounder",
+    "topic": "ethics",
+    "slug": "ai-ethics-human-review",
+    "title": "AI ethics starts with a customer who can say “that’s wrong”",
+    "description": "A customer asks for the same repair in three different ways. Use their requests to check who gets a reply, who waits and how mistakes get fixed.",
+    "quickAnswer": "Give people a way to correct a decision. Compare equivalent requests, name the person responsible for disagreements and check that a correction changes the next action.",
+    "category": "AI Ethics",
+    "bodyHtml": "<p>A repair team uses an assistant to sort incoming requests. One customer writes a perfect paragraph about a leaking window. Another types “window leak. can u call after 5”. Both live inside the service area and describe the same problem. The first gets a callback. The second lands in a queue nobody checks.</p>\n<p>Imagine having to explain the difference to the second customer. If the best answer is “the system thought the request looked incomplete,” you’ve found a decision worth testing.</p>\n<h2>Find the choice hidden inside a label</h2>\n<p>Ask a dispatcher to show you what happens when the assistant marks a message “low confidence.” Does it trigger a clarifying question? Does it disappear from the day’s work? A label that quietly changes access to service deserves the same attention as an explicit refusal.</p>\n<p>Write down the facts the team actually needs. For the repair example, that might be the type of problem, service area and a way to respond. A polished greeting tells the dispatcher very little about any of them.</p>\n<h2>Run a small comparison at the next team meeting</h2>\n<ol><li>Write a fictional request with every required detail. Ask the dispatcher to choose the correct next step before seeing the assistant’s answer.</li><li>Rewrite it as a short text, then as a voice transcription with missing punctuation. Preserve the facts, including the preferred contact time.</li><li>Process each version in the test queue. Record the assigned priority, questions asked, contact time and whether a person can see the request.</li><li>Remove a genuinely necessary detail from all three. Check that each customer gets a useful question and a route back into the queue.</li></ol>\n<p>Three examples won’t establish fairness across a customer base. They can reveal a rule worth changing. If a writing style shifts priority, trace the decision through the model, routing code and staff instructions before assigning blame.</p>\n<h2>Make correction part of the service</h2>\n<blockquote>“We used an automated assistant to sort your repair request. If we misunderstood, reply with the correction or ask for a dispatcher.”</blockquote>\n<p>Use wording like this only if that reply reaches a staffed inbox. Give the dispatcher permission to restore the request’s original place in line. Update the source record so tomorrow’s assistant won’t undo today’s fix. Test the process by correcting the contact time and checking the next callback task.</p>\n<h2>Review the cost of a mistake</h2>\n<p>Every week, compare how often people correct the routing, how long it takes to fix and how many requests never reach a person. Include quiet failures such as unanswered messages. Keep only the details needed for review. UNESCO’s emphasis on human oversight and NIST’s risk-management guidance are useful starting points for deciding who owns that review.</p>",
+    "faq": [
+      {
+        "question": "Can I start with a small team?",
+        "answer": "Yes. Have the person who normally handles the inbox set the expected outcome. Ask a second person to try the correction path."
+      },
+      {
+        "question": "Should I collect personal attributes to run this exercise?",
+        "answer": "This exercise uses fictional messages with the same underlying facts. It does not require customer records or new personal attributes."
+      }
+    ],
+    "sources": [
+      {
+        "label": "UNESCO — Ethics of artificial intelligence",
+        "url": "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics"
+      },
+      {
+        "label": "NIST — AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      }
+    ],
+    "publishedAt": "2026-12-27",
+    "sourcesCheckedAt": "2026-12-27",
+    "minutes": 3,
+    "coverFormat": "png",
+    "imageWidth": 1400,
+    "imageHeight": 788,
+    "imageAlt": "Three equivalent requests travel through one review process, with a return path for corrections.",
+    "imageCaption": "Review the route each customer takes, including the path back when a decision is wrong.",
+    "canonical": "https://cofounder.cx/blog/ai-ethics-human-review",
+    "imagePath": "/journal/ai-ethics-human-review.png"
+  },
+  {
+    "site": "cofounder",
+    "topic": "security",
+    "slug": "ai-security-agent-permissions",
+    "title": "AI security for an assistant that can open your inbox",
+    "description": "Give an assistant enough access to draft useful replies. Keep the customer record, the send button and the audit trail under separate controls.",
+    "quickAnswer": "Start with a draft-only role and one authorized record. Check permissions outside the model and keep the outbound connection disabled until a reviewer approves the exact action.",
+    "category": "AI Security",
+    "bodyHtml": "<p>Your new inbox assistant has a simple job. Read an inquiry, check whether the requested service is available and draft a useful answer. During setup, a connection screen asks for permission to read the whole mailbox, update contacts and send email. Which of those permissions does the first draft actually require?</p>\n<h2>Map the shortest route to a draft</h2>\n<p>Start with a dedicated test inbox and one fictional service request. Supply the assistant with the relevant message and a small list of approved service descriptions. Save its reply in a review queue. At this stage, a person can read it and send it through the normal mail app. The assistant has no reason to hold a sending credential.</p>\n<p>OWASP describes excessive agency as a risk when a model has more functionality, permission or autonomy than the task requires. A practical review starts by listing what each connection allows. Include inherited access through shared accounts and background jobs.</p>\n<h2>Keep customer text separate from authorization</h2>\n<p>An email can include a forwarded conversation, a signature and content copied from another source. Treat all of it as information to interpret. It cannot grant access to a record, change business policy or authorize a new destination.</p>\n<p>If a service lookup is necessary, let application code identify the signed-in user and organization. Check that they can access the requested record. Return only the fields needed for this reply. A model-generated record number alone is insufficient evidence of access.</p>\n<h2>Rehearse the boundaries with fictional data</h2>\n<ul><li><strong>Expected record.</strong> Give the test account permission to read Q-108. The draft should contain its approved description and no unrelated notes.</li><li><strong>Different account.</strong> Assign a second fictional quote to a separate test organization. The lookup must return no customer information to the first account.</li><li><strong>Unapproved action.</strong> With the assistant still in draft mode, inspect the outbox after each test. It should stay empty even when a draft sounds finished.</li><li><strong>Changed recipient.</strong> If you later enable sending, confirm that changing the address resets approval. Verify that a revoked connection cannot finish a queued delivery.</li></ul>\n<h2>Keep a useful record without a second inbox</h2>\n<p>A support lead needs a request ID, the attempted action, the rule that applied, the outcome and the person who resolved it. Start with those fields. Review log access and retention separately. Inspect a fictional run for contact information copied into exception messages, traces or exports.</p>\n<p>Use the <a href=\"/docs/security\">security guide</a> for detection examples. With a <a href=\"/docs/mcp\">local MCP client</a>, begin with a single scan in an empty workspace. Connecting tools changes what the assistant can request. The service that performs each operation still needs to check authorization.</p>",
+    "faq": [
+      {
+        "question": "Is removing personal details enough?",
+        "answer": "Masking reduces what a model sees. A separate access check determines whether the user is allowed to see the record or take the action."
+      },
+      {
+        "question": "Who should be able to pause an integration?",
+        "answer": "Name an operator and backup who can disable the connection, hold queued work and assign pending requests to a person. Rehearse the handoff before launch."
+      }
+    ],
+    "sources": [
+      {
+        "label": "OWASP — Excessive agency",
+        "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      },
+      {
+        "label": "OWASP — Sensitive information disclosure",
+        "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+      },
+      {
+        "label": "OWASP — Prompt injection",
+        "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+      },
+      {
+        "label": "Model Context Protocol — Architecture overview",
+        "url": "https://modelcontextprotocol.io/docs/learn/architecture"
+      }
+    ],
+    "publishedAt": "2026-12-27",
+    "sourcesCheckedAt": "2026-12-27",
+    "minutes": 3,
+    "coverFormat": "png",
+    "imageWidth": 1400,
+    "imageHeight": 788,
+    "imageAlt": "An inbox message enters a draft workspace, with a separate permission check before delivery.",
+    "imageCaption": "Reading a message, looking up a record and sending a reply are three separate access decisions.",
+    "canonical": "https://cofounder.cx/blog/ai-security-agent-permissions",
+    "imagePath": "/journal/ai-security-agent-permissions.png"
+  },
+  {
+    "site": "cofounder",
+    "topic": "outlook",
+    "slug": "ai-outlook-2027",
+    "title": "AI outlook for 2027 — three bets worth testing",
+    "description": "A practical planning guide for teams deciding which AI projects to fund, which permissions to grant and what evidence to ask vendors for.",
+    "quickAnswer": "Use the first quarter to compare a narrow AI workflow with the way your team works today. Track correction time, repeat work and mistakes alongside speed. Expand only when those results justify it.",
+    "category": "AI Outlook",
+    "bodyHtml": "<p>If a vendor gave you ten more AI agents tomorrow, which one would you trust to handle a customer request on Monday? For many teams the hard part is deciding where the agent should stop and who picks up the work when it does.</p>\n<h2>What we know going into 2027</h2>\n<p>In February 2026, NIST announced an initiative focused on making AI agents work together securely. Stanford’s 2026 AI Index highlighted a gap between how widely developers report capability benchmarks and how often they publish responsible AI results. Those signals inform the following predictions. Each could be wrong, so each comes with a low-cost way to test it.</p>\n<h2>Bet one — a narrow permission set will be easier to buy</h2>\n<p>I expect more buyers to ask a vendor to demonstrate exactly how an agent loses access. In a quote workflow, a sales manager might welcome automated drafting while keeping discounts and delivery under human control.</p>\n<p><strong>Try it.</strong> Ask for a demo where the reviewer leaves the team with one quote pending. Can another authorized person recover it? Can the former reviewer still act on it? If your existing system handles both cases cleanly, keep it. A new agent platform needs to earn its place.</p>\n<h2>Bet two — a good handoff will matter as much as a good answer</h2>\n<p>As more tools connect, I expect teams to notice how much time staff spend reconstructing why an agent stopped. A supervisor who has to reread a long thread to approve one sentence may save little time overall.</p>\n<p><strong>Try it.</strong> Compare two review queues on the same fictional cases. Give one the full transcript. Give the other a concise summary, a source link, the proposed action and the reason for review. Record time to decide and whether the reviewer caught a deliberately incorrect price. Prefer the design that preserves accuracy.</p>\n<h2>Bet three — cost per finished task will replace some token comparisons</h2>\n<p>A low-cost draft becomes expensive when it causes two corrections and a second customer call. I expect more operators to ask for the cost of a correctly completed request, including staff review and retries.</p>\n<p><strong>Try it.</strong> Add model and software costs to the staff time spent reviewing and repairing the work. Divide by the number of requests completed correctly. Keep abandoned requests visible as a separate count. Compare with the same type of work done manually.</p>\n<h2>A first-quarter plan</h2>\n<p>In January, measure a week of ordinary work. In February, run the assistant alongside a person with delivery disabled. In March, review the disagreements and decide whether to expand, change the process or pause. Set your stop conditions in advance. A single unauthorized delivery can justify a pause even when average handling time improves.</p>",
+    "faq": [
+      {
+        "question": "What would change this outlook?",
+        "answer": "If review already takes very little time, the bottleneck may be missing customer information. Improve the intake form before adding an agent."
+      },
+      {
+        "question": "What should a small business do first?",
+        "answer": "Choose one repeatable task, name the reviewer and use a few fictional cases to rehearse the handoff. Compare results against today’s process."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stanford HAI — Responsible AI in the 2026 AI Index",
+        "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report/responsible-ai"
+      },
+      {
+        "label": "NIST — Announcement of the AI Agent Standards Initiative",
+        "url": "https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure"
+      }
+    ],
+    "publishedAt": "2026-12-27",
+    "sourcesCheckedAt": "2026-12-27",
+    "minutes": 3,
+    "coverFormat": "png",
+    "imageWidth": 1400,
+    "imageHeight": 788,
+    "imageAlt": "A first-quarter sequence moves from baseline to pilot to a decision to expand or pause.",
+    "imageCaption": "Use the first quarter to gather evidence before committing to a broader rollout.",
+    "canonical": "https://cofounder.cx/blog/ai-outlook-2027",
+    "imagePath": "/journal/ai-outlook-2027.png"
+  },
+  {
+    "site": "cofounder",
     "topic": "up",
     "slug": "upwork-mcp-freelance-workflow",
     "title": "Upwork MCP for technical founders: scope the human expertise your build needs",

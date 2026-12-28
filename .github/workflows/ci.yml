@@ -31,7 +31,7 @@ jobs:
           curl --retry 12 --retry-delay 2 --retry-all-errors --max-time 10 -fsS "$origin/" -o /dev/null
           target=$(curl -fsS -o /dev/null --write-out '%{redirect_url}' "$origin/guardrails")
           [[ "$target" == "$origin/playground" ]]
-          for route in playground docs/quick-start; do
+          for route in playground checklist docs/quick-start docs/mcp blog blog/feed.xml sitemap.xml; do
             curl -fsS "$origin/$route" -o /dev/null
           done
           cd "$RUNNER_TEMP"
@@ -160,6 +160,9 @@ jobs:
       - name: Build all packages
         id: workspace-build
         run: pnpm -r --no-bail run build
+
+      - name: Install Core and the local MCP server in a clean consumer
+        run: node packages/mcp-server/tests/consumer.mjs
 
       - name: Run tests with coverage
         if: ${{ !cancelled() && steps.workspace-build.outcome != 'skipped' }}
