@@ -47,4 +47,10 @@ export { detectProvider } from './providers/index.js';
 
 // Opt-in checks for streams, text attachments and proposed tool calls.
 export { checkStream, checkAttachment, checkToolCall } from './channels.js';
-export type { TextDecision, ToolDecision, ToolCall, ToolPolicy, TextAttachment } from './channels.js';
+export type {
+  TextDecision,
+  ToolDecision,
+  ToolCall,
+  ToolPolicy,
+  TextAttachment,
+} from './channels.js';

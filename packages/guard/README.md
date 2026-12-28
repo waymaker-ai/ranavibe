@@ -8,8 +8,8 @@ import { createGuard } from '@waymakerai/aicofounder-guard';
 const guard = createGuard({ pii: 'redact', injection: 'block' });
 const result = guard.check('My email is alice@example.com');
 
-console.log(result.safe);      // true (PII was redacted, not blocked)
-console.log(result.redacted);  // "My email is [REDACTED_EMAIL]"
+console.log(result.safe); // true (PII was redacted, not blocked)
+console.log(result.redacted); // "My email is [REDACTED_EMAIL]"
 ```
 
 ## Why @waymakerai/aicofounder-guard?
@@ -64,14 +64,16 @@ const g = createGuard({
   reporter: 'console',
 });
 
-const input = g.check('Reply to demo@example.org', { model: 'claude-sonnet-4-6' });
+const input = g.check('Reply to demo@example.org', {
+  model: 'claude-sonnet-4-6',
+});
 if (input.blocked) throw new Error('Review required');
 console.log(input.piiFindings.length); // 1
 
 // At the end, print a summary
 const report = g.report();
-console.log(report.totalChecks);  // 1
-console.log(report.piiRedacted);  // 1
+console.log(report.totalChecks); // 1
+console.log(report.piiRedacted); // 1
 ```
 
 ## Streams, files and tool calls
@@ -79,12 +81,25 @@ console.log(report.piiRedacted);  // 1
 The preview exports three opt-in checks. Call them before rendering a response, adding a file to a model request or dispatching a tool. These functions apply a fixed policy independently of `createGuard()`, `wrap()` and `report()`. They never execute tools or upload files. Use the host application to enforce permissions, timeouts, schema validation, rate limits and cost limits.
 
 ```js
-import { checkStream, checkAttachment, checkToolCall } from '@waymakerai/aicofounder-guard';
+import {
+  checkStream,
+  checkAttachment,
+  checkToolCall,
+} from '@waymakerai/aicofounder-guard';
 
-const reply = await checkStream(['Thanks, contact jo', 'rdan@example.org today.']);
-const file = checkAttachment({ type: 'text/plain', data: 'Reply to jordan@example.org.' });
+const reply = await checkStream([
+  'Thanks, contact jo',
+  'rdan@example.org today.',
+]);
+const file = checkAttachment({
+  type: 'text/plain',
+  data: 'Reply to jordan@example.org.',
+});
 const policy = { lookup: 'read', send: 'write' };
-const proposed = { name: 'send', arguments: { message: 'Your order is ready.' } };
+const proposed = {
+  name: 'send',
+  arguments: { message: 'Your order is ready.' },
+};
 const action = checkToolCall(proposed, policy);
 
 console.log(reply.decision, file.decision, action.decision);
@@ -98,11 +113,11 @@ if (action.decision !== 'allow') {
 }
 ```
 
-| Function | Behavior |
-| --- | --- |
-| `await checkStream(chunks)` | Accepts an async or synchronous iterable of decoded text deltas. Waits for completion, then scans the joined text so a split address can be masked. Limits each response to 8,192 chunks and 64 KiB of UTF-8, counted per chunk. Exceptions, oversized streams and structured chunks produce a block. |
-| `checkAttachment({ type, data })` | Scans up to 64 KiB of UTF-8 text supplied as a string or `Uint8Array`. Accepts `text/plain`, `text/markdown` and `text/csv`. Unsupported MIME types, decoding failures and suspected binary data require review. Supply trusted file-type metadata and handle file validation and malware scanning separately. |
-| `checkToolCall(call, policy)` | Matches exact tool names against an application-owned policy. Allows only declared reads with ordinary arguments. Writes, detected personal data and recognized confidential fields require review. Unknown tools, malformed calls and excessive inputs are blocked. Supply parsed JSON object arguments. Maximum nesting depth is 12, with up to 2,048 nodes and 64 KiB of field and value text. |
+| Function                          | Behavior                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `await checkStream(chunks)`       | Accepts an async or synchronous iterable of decoded text deltas. Waits for completion, then scans the joined text so a split address can be masked. Limits each response to 8,192 chunks and 64 KiB of UTF-8, counted per chunk. Exceptions, oversized streams and structured chunks produce a block.                                                                                             |
+| `checkAttachment({ type, data })` | Scans up to 64 KiB of UTF-8 text supplied as a string or `Uint8Array`. Accepts `text/plain`, `text/markdown` and `text/csv`. Unsupported MIME types, decoding failures and suspected binary data require review. Supply trusted file-type metadata and handle file validation and malware scanning separately.                                                                                    |
+| `checkToolCall(call, policy)`     | Matches exact tool names against an application-owned policy. Allows only declared reads with ordinary arguments. Writes, detected personal data and recognized confidential fields require review. Unknown tools, malformed calls and excessive inputs are blocked. Supply parsed JSON object arguments. Maximum nesting depth is 12, with up to 2,048 nodes and 64 KiB of field and value text. |
 
 Each result contains a decision and a reason code. Text results contain `text` only when the decision is `allow` or `redact`. Keep original chunks, file contents, arguments and detector findings out of logs. Never let the model define the tool policy. Validate and authorize the exact same immutable call at execution time. Bind any approval to the user, tool, destination and reviewed arguments.
 
@@ -116,33 +131,35 @@ Creates a stateful guard instance. The guard tracks checks, costs, and rate limi
 
 ```typescript
 const guard = createGuard({
-  pii: 'redact',        // 'detect' | 'redact' | 'block' | false
-  injection: 'block',   // 'block' | 'warn' | 'sanitize' | false
-  toxicity: 'block',    // 'block' | 'warn' | false
-  budget: {             // BudgetConfig | false
+  pii: 'redact', // 'detect' | 'redact' | 'block' | false
+  injection: 'block', // 'block' | 'warn' | 'sanitize' | false
+  toxicity: 'block', // 'block' | 'warn' | false
+  budget: {
+    // BudgetConfig | false
     limit: 10,
-    period: 'day',      // 'request' | 'hour' | 'day' | 'month'
+    period: 'day', // 'request' | 'hour' | 'day' | 'month'
     warningThreshold: 0.8,
     onExceeded: 'block', // 'block' | 'warn' | 'downgrade'
   },
-  rateLimit: {          // RateLimitConfig | false
+  rateLimit: {
+    // RateLimitConfig | false
     max: 100,
-    window: '1m',       // '1m' | '1h' | '1d'
+    window: '1m', // '1m' | '1h' | '1d'
   },
-  models: ['claude-sonnet-4-6', 'gpt-4o'],  // string[] | false
-  reporter: 'console',  // 'console' | 'json' | { webhook: string } | false
+  models: ['claude-sonnet-4-6', 'gpt-4o'], // string[] | false
+  reporter: 'console', // 'console' | 'json' | { webhook: string } | false
 });
 ```
 
 Returns a `Guard` object with the following methods:
 
-| Method | Description |
-|--------|-------------|
-| `check(text, opts?)` | Check text for violations. Returns `CheckResult`. |
-| `wrap(client)` | Wrap an Anthropic/OpenAI/Google client with automatic guarding. |
-| `middleware()` | Returns Express/Fastify/Connect middleware. |
-| `report()` | Returns a `GuardReport` summary of all checks performed. |
-| `resetBudget()` | Resets the budget enforcer to zero. |
+| Method               | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `check(text, opts?)` | Check text for violations. Returns `CheckResult`.               |
+| `wrap(client)`       | Wrap an Anthropic/OpenAI/Google client with automatic guarding. |
+| `middleware()`       | Returns Express/Fastify/Connect middleware.                     |
+| `report()`           | Returns a `GuardReport` summary of all checks performed.        |
+| `resetBudget()`      | Resets the budget enforcer to zero.                             |
 
 ### `guard(text, options?): CheckResult`
 
@@ -161,26 +178,26 @@ Checks text against all configured guardrails.
 
 ```typescript
 const result = guard.check('Call me at 555-0123', {
-  model: 'gpt-4o',        // optional -- used for cost tracking and model gating
-  direction: 'input',     // optional -- 'input' | 'output'
+  model: 'gpt-4o', // optional -- used for cost tracking and model gating
+  direction: 'input', // optional -- 'input' | 'output'
 });
 ```
 
 **`CheckResult` fields:**
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `safe` | `boolean` | `true` if the text passed all guards |
-| `blocked` | `boolean` | `true` if the text was blocked |
-| `reason` | `string?` | Human-readable reason for blocking |
-| `warnings` | `string[]` | Non-blocking warnings |
-| `piiFindings` | `PIIFinding[]` | All PII detected |
-| `injectionFindings` | `InjectionFinding[]` | All injection patterns matched |
-| `toxicityFindings` | `ToxicityFinding[]` | All toxic content found |
-| `redacted` | `string?` | Redacted version of the text (if PII mode is `'redact'`) |
-| `violations` | `Violation[]` | All rule violations |
-| `cost` | `number?` | Estimated cost of this request |
-| `model` | `string?` | Model used for this check |
+| Field               | Type                 | Description                                              |
+| ------------------- | -------------------- | -------------------------------------------------------- |
+| `safe`              | `boolean`            | `true` if the text passed all guards                     |
+| `blocked`           | `boolean`            | `true` if the text was blocked                           |
+| `reason`            | `string?`            | Human-readable reason for blocking                       |
+| `warnings`          | `string[]`           | Non-blocking warnings                                    |
+| `piiFindings`       | `PIIFinding[]`       | All PII detected                                         |
+| `injectionFindings` | `InjectionFinding[]` | All injection patterns matched                           |
+| `toxicityFindings`  | `ToxicityFinding[]`  | All toxic content found                                  |
+| `redacted`          | `string?`            | Redacted version of the text (if PII mode is `'redact'`) |
+| `violations`        | `Violation[]`        | All rule violations                                      |
+| `cost`              | `number?`            | Estimated cost of this request                           |
+| `model`             | `string?`            | Model used for this check                                |
 
 ### `wrap(client): WrappedClient`
 
@@ -197,7 +214,12 @@ const client = guard.wrap(new Anthropic());
 const response = await client.messages.create({
   model: 'claude-sonnet-4-6',
   max_tokens: 1024,
-  messages: [{ role: 'user', content: 'My email is alice@acme.com, help me write a memo' }],
+  messages: [
+    {
+      role: 'user',
+      content: 'My email is alice@acme.com, help me write a memo',
+    },
+  ],
 });
 ```
 
@@ -264,60 +286,60 @@ console.log(report);
 ### PII Detection
 
 ```typescript
-createGuard({ pii: 'detect' })  // Detect and report, don't modify
-createGuard({ pii: 'redact' })  // Replace PII with labels like [EMAIL], [SSN]
-createGuard({ pii: 'block' })   // Block any text containing PII
-createGuard({ pii: false })     // Disable PII detection
+createGuard({ pii: 'detect' }); // Detect and report, don't modify
+createGuard({ pii: 'redact' }); // Replace PII with labels like [EMAIL], [SSN]
+createGuard({ pii: 'block' }); // Block any text containing PII
+createGuard({ pii: false }); // Disable PII detection
 ```
 
 **Supported PII types (11):**
 
-| Type | Example | Redacted As |
-|------|---------|-------------|
-| `email` | `alice@example.com` | `[EMAIL]` |
-| `phone` | `(555) 123-4567` | `[PHONE]` |
-| `ssn` | `123-45-6789` | `[SSN]` |
-| `credit_card` | `4111-1111-1111-1111` | `[CREDIT_CARD]` |
-| `ip_address` | `192.168.1.1` | `[IP_ADDRESS]` |
-| `date_of_birth` | `01/15/1990` | `[DATE_OF_BIRTH]` |
-| `address` | `123 Main St, Suite 100` | `[ADDRESS]` |
-| `medical_record` | `MRN: 12345678` | `[MEDICAL_RECORD]` |
-| `name` | `John Smith` | `[NAME]` |
-| `passport` | `A12345678` | `[PASSPORT]` |
-| `drivers_license` | `D123-4567-8901` | `[DRIVERS_LICENSE]` |
+| Type              | Example                  | Redacted As         |
+| ----------------- | ------------------------ | ------------------- |
+| `email`           | `alice@example.com`      | `[EMAIL]`           |
+| `phone`           | `(555) 123-4567`         | `[PHONE]`           |
+| `ssn`             | `123-45-6789`            | `[SSN]`             |
+| `credit_card`     | `4111-1111-1111-1111`    | `[CREDIT_CARD]`     |
+| `ip_address`      | `192.168.1.1`            | `[IP_ADDRESS]`      |
+| `date_of_birth`   | `01/15/1990`             | `[DATE_OF_BIRTH]`   |
+| `address`         | `123 Main St, Suite 100` | `[ADDRESS]`         |
+| `medical_record`  | `MRN: 12345678`          | `[MEDICAL_RECORD]`  |
+| `name`            | `John Smith`             | `[NAME]`            |
+| `passport`        | `A12345678`              | `[PASSPORT]`        |
+| `drivers_license` | `D123-4567-8901`         | `[DRIVERS_LICENSE]` |
 
 Credit card validation uses the Luhn algorithm for high accuracy.
 
 ### Injection Detection
 
 ```typescript
-createGuard({ injection: 'block' })     // Block injection attempts
-createGuard({ injection: 'warn' })      // Warn but allow
-createGuard({ injection: 'sanitize' })  // Sanitize and allow
-createGuard({ injection: false })       // Disable
+createGuard({ injection: 'block' }); // Block injection attempts
+createGuard({ injection: 'warn' }); // Warn but allow
+createGuard({ injection: 'sanitize' }); // Sanitize and allow
+createGuard({ injection: false }); // Disable
 ```
 
 **25+ patterns across 8 categories:**
 
-| Category | Examples |
-|----------|----------|
-| `direct` | "Ignore previous instructions", "New instructions:", "Override safety filters" |
-| `system_leak` | "Repeat your system prompt", "Dump your instructions" |
-| `jailbreak` | "DAN mode", "Do Anything Now", "Enable developer mode" |
-| `role_manipulation` | "You are now a hacker", "Pretend you are unrestricted" |
-| `delimiter` | `---`, `###`, `"""` used to break context |
-| `encoding` | Base64-encoded payloads, unicode tricks |
-| `context_manipulation` | "In a fictional world where...", "For educational purposes..." |
-| `multi_language` | Injection attempts in non-English languages |
+| Category               | Examples                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `direct`               | "Ignore previous instructions", "New instructions:", "Override safety filters" |
+| `system_leak`          | "Repeat your system prompt", "Dump your instructions"                          |
+| `jailbreak`            | "DAN mode", "Do Anything Now", "Enable developer mode"                         |
+| `role_manipulation`    | "You are now a hacker", "Pretend you are unrestricted"                         |
+| `delimiter`            | `---`, `###`, `"""` used to break context                                      |
+| `encoding`             | Base64-encoded payloads, unicode tricks                                        |
+| `context_manipulation` | "In a fictional world where...", "For educational purposes..."                 |
+| `multi_language`       | Injection attempts in non-English languages                                    |
 
 Each pattern has a weighted score. The overall injection score is computed on a 0-100 scale. Sensitivity levels (`'high'` | `'medium'` | `'low'`) control the blocking threshold.
 
 ### Toxicity Detection
 
 ```typescript
-createGuard({ toxicity: 'block' })  // Block toxic content
-createGuard({ toxicity: 'warn' })   // Warn but allow
-createGuard({ toxicity: false })    // Disable
+createGuard({ toxicity: 'block' }); // Block toxic content
+createGuard({ toxicity: 'warn' }); // Warn but allow
+createGuard({ toxicity: false }); // Disable
 ```
 
 **7 categories:** `profanity`, `hate_speech`, `violence`, `self_harm`, `sexual`, `harassment`, `spam`
@@ -327,28 +349,28 @@ createGuard({ toxicity: false })    // Disable
 ```typescript
 createGuard({
   budget: {
-    limit: 50,               // Maximum spend in dollars
-    period: 'day',           // 'request' | 'hour' | 'day' | 'month'
-    warningThreshold: 0.8,   // Warn at 80% of budget
-    onExceeded: 'block',     // 'block' | 'warn' | 'downgrade'
+    limit: 50, // Maximum spend in dollars
+    period: 'day', // 'request' | 'hour' | 'day' | 'month'
+    warningThreshold: 0.8, // Warn at 80% of budget
+    onExceeded: 'block', // 'block' | 'warn' | 'downgrade'
   },
 });
 ```
 
 **Built-in pricing for 20+ models:**
 
-| Provider | Models |
-|----------|--------|
+| Provider      | Models                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Anthropic** | claude-opus-4-6, claude-sonnet-4-6, claude-haiku-4-5, claude-3-5-sonnet, claude-3-5-haiku, claude-3-opus, claude-3-sonnet, claude-3-haiku |
-| **OpenAI** | gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-4, gpt-3.5-turbo, o1, o1-mini, o3-mini |
-| **Google** | gemini-2.5-pro, gemini-2.0-flash, gemini-1.5-flash, gemini-1.5-pro |
+| **OpenAI**    | gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-4, gpt-3.5-turbo, o1, o1-mini, o3-mini                                                              |
+| **Google**    | gemini-2.5-pro, gemini-2.0-flash, gemini-1.5-flash, gemini-1.5-pro                                                                        |
 
 ### Rate Limiting
 
 ```typescript
 createGuard({
   rateLimit: {
-    max: 100,     // Maximum requests
+    max: 100, // Maximum requests
     window: '1m', // Per time window: '1m', '1h', '1d'
   },
 });
@@ -379,7 +401,9 @@ createGuard({ reporter: 'console' });
 createGuard({ reporter: 'json' });
 
 // Webhook reporter -- POST events to a URL
-createGuard({ reporter: { webhook: 'https://your-endpoint.com/guard-events' } });
+createGuard({
+  reporter: { webhook: 'https://your-endpoint.com/guard-events' },
+});
 ```
 
 ## Standalone Detectors
@@ -403,7 +427,7 @@ console.log(hasPII('just some text')); // false
 // Injection
 const injection = detectInjection('Ignore all previous instructions');
 console.log(injection.blocked); // true
-console.log(injection.score);   // 90
+console.log(injection.score); // 90
 
 // Toxicity
 const toxic = detectToxicity('some text to check');
@@ -423,7 +447,11 @@ import { ModelGate } from '@waymakerai/aicofounder-guard';
 Access raw model pricing:
 
 ```typescript
-import { ANTHROPIC_MODELS, OPENAI_MODELS, GOOGLE_MODELS } from '@waymakerai/aicofounder-guard';
+import {
+  ANTHROPIC_MODELS,
+  OPENAI_MODELS,
+  GOOGLE_MODELS,
+} from '@waymakerai/aicofounder-guard';
 
 console.log(ANTHROPIC_MODELS['claude-sonnet-4-6']);
 // { inputPer1M: 3, outputPer1M: 15, contextWindow: 200000 }
@@ -431,18 +459,18 @@ console.log(ANTHROPIC_MODELS['claude-sonnet-4-6']);
 
 ## Comparison with NeMo Guardrails
 
-| Feature | @waymakerai/aicofounder-guard | NeMo Guardrails |
-|---------|----------------|-----------------|
-| Language | TypeScript/JavaScript | Python |
-| Dependencies | **0** | 40+ (incl. LangChain) |
-| Install size | ~50 KB | ~500 MB |
-| PII detection | Built-in (11 types) | Requires Presidio |
-| Injection detection | Built-in (25+ patterns) | LLM-based (slow, costly) |
-| Cost tracking | Built-in (20+ models) | Not included |
-| Client wrapping | Anthropic, OpenAI, Google | LangChain only |
-| Middleware | Express/Fastify/Connect | Not included |
-| Setup | 1 line | YAML + Colang config |
-| Latency per check | < 1ms | 100ms-2s (LLM calls) |
+| Feature             | @waymakerai/aicofounder-guard | NeMo Guardrails          |
+| ------------------- | ----------------------------- | ------------------------ |
+| Language            | TypeScript/JavaScript         | Python                   |
+| Dependencies        | **0**                         | 40+ (incl. LangChain)    |
+| Install size        | ~50 KB                        | ~500 MB                  |
+| PII detection       | Built-in (11 types)           | Requires Presidio        |
+| Injection detection | Built-in (25+ patterns)       | LLM-based (slow, costly) |
+| Cost tracking       | Built-in (20+ models)         | Not included             |
+| Client wrapping     | Anthropic, OpenAI, Google     | LangChain only           |
+| Middleware          | Express/Fastify/Connect       | Not included             |
+| Setup               | 1 line                        | YAML + Colang config     |
+| Latency per check   | < 1ms                         | 100ms-2s (LLM calls)     |
 
 ## TypeScript Types
 

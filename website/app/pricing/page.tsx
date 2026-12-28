@@ -132,7 +132,9 @@ export default function PricingPage() {
                 <div className="flex items-baseline gap-1 mb-2">
                   <span className="text-4xl font-bold">{tier.price}</span>
                   {tier.period && (
-                    <span className="text-foreground-secondary">{tier.period}</span>
+                    <span className="text-foreground-secondary">
+                      {tier.period}
+                    </span>
                   )}
                 </div>
                 <p className="text-foreground-secondary text-sm">
@@ -152,9 +154,7 @@ export default function PricingPage() {
               <Link
                 href={tier.ctaLink}
                 className={`w-full py-3 text-center rounded-lg font-medium transition-colors ${
-                  tier.highlighted
-                    ? 'btn-primary'
-                    : 'btn-secondary'
+                  tier.highlighted ? 'btn-primary' : 'btn-secondary'
                 }`}
               >
                 {tier.cta}
@@ -175,25 +175,55 @@ export default function PricingPage() {
               Save Up to 70% on LLM Costs
             </h2>
             <p className="text-foreground-secondary text-center mb-8">
-              CoFounder&apos;s built-in optimizations automatically reduce your AI infrastructure costs
+              CoFounder&apos;s built-in optimizations automatically reduce your
+              AI infrastructure costs
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
-                { label: 'Intelligent Caching', value: '40%', desc: 'reduction' },
+                {
+                  label: 'Intelligent Caching',
+                  value: '40%',
+                  desc: 'reduction',
+                },
                 { label: 'Model Routing', value: '20%', desc: 'savings' },
-                { label: 'Prompt Optimization', value: '15%', desc: 'efficiency' },
+                {
+                  label: 'Prompt Optimization',
+                  value: '15%',
+                  desc: 'efficiency',
+                },
                 { label: 'Batch Processing', value: '10%', desc: 'cost cut' },
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
-                  <div className="text-3xl font-bold gradient-text">{stat.value}</div>
-                  <div className="text-sm text-foreground-secondary">{stat.desc}</div>
-                  <div className="text-xs text-foreground-secondary mt-1">{stat.label}</div>
+                  <div className="text-3xl font-bold gradient-text">
+                    {stat.value}
+                  </div>
+                  <div className="text-sm text-foreground-secondary">
+                    {stat.desc}
+                  </div>
+                  <div className="text-xs text-foreground-secondary mt-1">
+                    {stat.label}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </motion.div>
 
+        <section className="card mx-auto my-14 max-w-3xl space-y-4">
+          <h2 className="text-2xl font-semibold">
+            Need guardrails for a customer workflow?
+          </h2>
+          <p>
+            Waymaker Agency can set up and test one workflow with your team.
+            Pilots start at $1,500. Ongoing review is quoted separately.
+          </p>
+          <a
+            href="https://agency.waymaker.cx/ai-guardrails"
+            className="btn-secondary px-5 py-3"
+          >
+            Explore managed guardrails
+          </a>
+        </section>
         {/* FAQs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -229,7 +259,10 @@ export default function PricingPage() {
             <Link href="/docs/quick-start" className="btn-primary px-6 py-3">
               Start Building Free
             </Link>
-            <Link href="mailto:sales@waymaker.cx" className="btn-secondary px-6 py-3">
+            <Link
+              href="mailto:sales@waymaker.cx"
+              className="btn-secondary px-6 py-3"
+            >
               Contact Sales
             </Link>
           </div>
