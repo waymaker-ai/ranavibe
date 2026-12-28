@@ -24,6 +24,8 @@ COPY website/package.json ./
 RUN npm install --no-fund --no-audit
 COPY website/. .
 COPY --from=guard /downloads/ ./public/downloads/
+# Preserve the exact published bytes for clients pinned to the first preview.
+RUN cd public/downloads && sha256sum -c waymakerai-aicofounder-guard-1.0.1-rc.1.tgz.sha256
 RUN npm run build
 
 FROM node:22-slim
