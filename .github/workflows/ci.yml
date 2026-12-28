@@ -28,7 +28,9 @@ jobs:
           container=$(docker run --detach --publish 127.0.0.1:3090:3000 guard-ci)
           trap 'docker logs "$container"; docker rm --force "$container" >/dev/null' EXIT
           origin=http://127.0.0.1:3090
-          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS "$origin/" -o /dev/null
+          curl --retry 12 --retry-delay 2 --retry-all-errors --max-time 10 -fsS "$origin/" -o /dev/null
+          target=$(curl -fsS -o /dev/null --write-out '%{redirect_url}' "$origin/guardrails")
+          [[ "$target" == "$origin/playground" ]]
           for route in playground docs/quick-start; do
             curl -fsS "$origin/$route" -o /dev/null
           done
@@ -138,9 +140,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
+        id: workspace-build
         run: pnpm -r --no-bail run build
 
       - name: Run tests with coverage
+        if: ${{ !cancelled() && steps.workspace-build.outcome != 'skipped' }}
         run: pnpm vitest run --coverage
 
       - name: Upload coverage report
@@ -221,6 +225,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
+        id: workspace-build
         run: pnpm -r --no-bail run build
 
   format:

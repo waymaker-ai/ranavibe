@@ -63,14 +63,12 @@ vi.mock('../cost-tracker', () => {
     });
     getTotalCost = vi.fn().mockReturnValue(0.05);
     getTotalSaved = vi.fn().mockReturnValue(0.02);
-    getBudgetStatus = vi
-      .fn()
-      .mockReturnValue({
-        remaining: 9.95,
-        limit: 10,
-        used: 0.05,
-        percentage: 0.5,
-      });
+    getBudgetStatus = vi.fn().mockReturnValue({
+      remaining: 9.95,
+      limit: 10,
+      used: 0.05,
+      percentage: 0.5,
+    });
     setBudget = vi.fn();
     clearBudget = vi.fn();
     willExceedBudget = vi.fn().mockReturnValue(false);
