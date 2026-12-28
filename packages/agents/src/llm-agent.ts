@@ -93,7 +93,9 @@ export class LLMAgent extends BaseAgent {
         this.log('llm:request', { iteration: iterations });
 
         // Call LLM
-        const response = await this.ctx.cofounder.chat({
+        const response = await (
+          this.ctx.aicofounder ?? this.ctx.cofounder
+        ).chat({
           messages: messages.map((m) => ({
             role: m.role as 'user' | 'assistant' | 'system',
             content: m.content,
@@ -103,7 +105,10 @@ export class LLMAgent extends BaseAgent {
           model: this.config.model || undefined,
           temperature: this.config.temperature,
           maxTokens: this.config.maxTokens,
-          stop: this.config.stopSequences.length > 0 ? this.config.stopSequences : undefined,
+          stop:
+            this.config.stopSequences.length > 0
+              ? this.config.stopSequences
+              : undefined,
         });
 
         // Track usage
@@ -167,7 +172,9 @@ export class LLMAgent extends BaseAgent {
           // Add tool result to messages
           messages.push({
             role: 'tool',
-            content: JSON.stringify(result.ok ? result.data : { error: result.error }),
+            content: JSON.stringify(
+              result.ok ? result.data : { error: result.error }
+            ),
             toolCalls: [record],
             timestamp: new Date(),
           });
@@ -303,7 +310,13 @@ export function createSimpleAgent(
   name: string,
   systemPrompt?: string
 ): LLMAgent {
-  return new LLMAgent(ctx, name.toLowerCase().replace(/\s+/g, '_'), name, undefined, {
-    systemPrompt,
-  });
+  return new LLMAgent(
+    ctx,
+    name.toLowerCase().replace(/\s+/g, '_'),
+    name,
+    undefined,
+    {
+      systemPrompt,
+    }
+  );
 }

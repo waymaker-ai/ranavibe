@@ -74,7 +74,7 @@ export class ChatAgent extends BaseAgent {
     ];
 
     try {
-      const response = await this.ctx.cofounder.chat({
+      const response = await (this.ctx.aicofounder ?? this.ctx.cofounder).chat({
         messages: messages.map((m) => ({
           role: m.role as 'user' | 'assistant' | 'system',
           content: m.content,

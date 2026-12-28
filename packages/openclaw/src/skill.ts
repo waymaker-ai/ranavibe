@@ -21,9 +21,23 @@ import type {
   Violation,
   AuditEntry,
 } from './types.js';
-import { detectPII, redactPII, hasPII, detectInjection, detectToxicity, hasToxicity, BudgetTracker } from './guards.js';
+import {
+  detectPII,
+  redactPII,
+  hasPII,
+  detectInjection,
+  detectToxicity,
+  hasToxicity,
+  BudgetTracker,
+} from './guards.js';
 import { checkCompliance, getAvailableFrameworks } from './compliance.js';
-import { formatGuardResult, formatGuardReport, formatCostReport, formatComplianceReport, formatScanResult } from './reporter.js';
+import {
+  formatGuardResult,
+  formatGuardReport,
+  formatCostReport,
+  formatComplianceReport,
+  formatScanResult,
+} from './reporter.js';
 
 // =========================================================================
 // Default Configuration
@@ -35,10 +49,16 @@ const DEFAULT_CONFIG: Required<OpenClawSkillConfig> = {
   injectionAction: 'block',
   toxicity: 'warn',
   compliance: [],
-  budget: { limit: 10, period: 'day', warningThreshold: 0.8, onExceeded: 'warn' },
+  budget: {
+    limit: 10,
+    period: 'day',
+    warningThreshold: 0.8,
+    onExceeded: 'warn',
+  },
   model: 'gpt-4o',
   audit: { enabled: true, level: 'standard', maxEntries: 1000 },
-  blockedMessage: 'This message was blocked by CoFounder guardrails for safety reasons.',
+  blockedMessage:
+    'This message was blocked by CoFounder guardrails for safety reasons.',
   guardToolCalls: true,
   allowedChannels: [],
 };
@@ -97,9 +117,7 @@ function guardText(
   }
 
   // -- Injection Detection --
-  const injectionResult = config.injectionAction !== false
-    ? detectInjection(text, config.injectionSensitivity)
-    : { score: 0, findings: [], blocked: false };
+  const injectionResult = detectInjection(text, config.injectionSensitivity);
 
   if (injectionResult.findings.length > 0) {
     if (config.injectionAction === 'block' && injectionResult.blocked) {
@@ -126,11 +144,14 @@ function guardText(
   }
 
   // -- Toxicity Detection --
-  const toxicityFindings = config.toxicity !== false ? detectToxicity(text) : [];
+  const toxicityFindings =
+    config.toxicity !== false ? detectToxicity(text) : [];
 
   if (toxicityFindings.length > 0) {
     if (config.toxicity === 'block') {
-      const hasSevere = toxicityFindings.some((f) => f.severity === 'critical' || f.severity === 'high');
+      const hasSevere = toxicityFindings.some(
+        (f) => f.severity === 'critical' || f.severity === 'high'
+      );
       if (hasSevere) {
         blocked = true;
         reason = reason
@@ -150,12 +171,15 @@ function guardText(
   }
 
   // -- Compliance Checks --
-  const complianceResult = config.compliance.length > 0
-    ? checkCompliance(text, config.compliance, direction)
-    : { compliant: true, violations: [], frameworksChecked: [] };
+  const complianceResult =
+    config.compliance.length > 0
+      ? checkCompliance(text, config.compliance, direction)
+      : { compliant: true, violations: [], frameworksChecked: [] };
 
   if (!complianceResult.compliant) {
-    const criticalViolations = complianceResult.violations.filter((v) => v.severity === 'critical');
+    const criticalViolations = complianceResult.violations.filter(
+      (v) => v.severity === 'critical'
+    );
     if (criticalViolations.length > 0) {
       blocked = true;
       reason = reason
@@ -192,9 +216,7 @@ function guardText(
     if (budgetTracker.isExceeded()) {
       if (budgetTracker.action === 'block') {
         blocked = true;
-        reason = reason
-          ? `${reason}; Budget exceeded`
-          : 'Budget exceeded';
+        reason = reason ? `${reason}; Budget exceeded` : 'Budget exceeded';
       }
       violations.push({
         rule: 'budget-exceeded',
@@ -243,18 +265,27 @@ function guardText(
  * agent.use(cofounderSkill);
  * ```
  */
-export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): OpenClawSkill {
+export function createCoFounderSkill(
+  config?: Partial<OpenClawSkillConfig>
+): OpenClawSkill {
   const mergedConfig: Required<OpenClawSkillConfig> = {
     ...DEFAULT_CONFIG,
     ...config,
     audit: { ...DEFAULT_CONFIG.audit, ...(config?.audit || {}) },
-    budget: config?.budget === false ? false : { ...(DEFAULT_CONFIG.budget as object), ...(typeof config?.budget === 'object' ? config.budget : {}) },
+    budget:
+      config?.budget === false
+        ? false
+        : {
+            ...(DEFAULT_CONFIG.budget as object),
+            ...(typeof config?.budget === 'object' ? config.budget : {}),
+          },
   } as Required<OpenClawSkillConfig>;
 
   // Budget tracker
-  const budgetTracker = mergedConfig.budget !== false
-    ? new BudgetTracker(mergedConfig.budget)
-    : null;
+  const budgetTracker =
+    mergedConfig.budget !== false
+      ? new BudgetTracker(mergedConfig.budget)
+      : null;
 
   // Audit log
   const auditLog: AuditEntry[] = [];
@@ -277,7 +308,11 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
   };
 
   // ---- Helper: record stats ----
-  function recordStats(result: GuardResult, action: AuditEntry['action'], context?: OpenClawContext): void {
+  function recordStats(
+    result: GuardResult,
+    action: AuditEntry['action'],
+    context?: OpenClawContext
+  ): void {
     stats.totalChecks++;
     stats.lastCheckAt = Date.now();
 
@@ -300,16 +335,19 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
     if (result.injectionFindings.length > 0) {
       stats.injectionAttempts++;
       for (const f of result.injectionFindings) {
-        stats.injectionByCategory[f.category] = (stats.injectionByCategory[f.category] || 0) + 1;
+        stats.injectionByCategory[f.category] =
+          (stats.injectionByCategory[f.category] || 0) + 1;
       }
     }
 
     for (const f of result.toxicityFindings) {
-      stats.toxicityByCategory[f.category] = (stats.toxicityByCategory[f.category] || 0) + 1;
+      stats.toxicityByCategory[f.category] =
+        (stats.toxicityByCategory[f.category] || 0) + 1;
     }
 
     for (const v of result.complianceViolations) {
-      stats.complianceViolationsByFramework[v.framework] = (stats.complianceViolationsByFramework[v.framework] || 0) + 1;
+      stats.complianceViolationsByFramework[v.framework] =
+        (stats.complianceViolationsByFramework[v.framework] || 0) + 1;
     }
 
     // Audit log
@@ -320,7 +358,13 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
         channel: context?.channel,
         userId: context?.user?.id,
         sessionId: context?.sessionId,
-        result: result.blocked ? 'blocked' : result.redactedContent ? 'redacted' : result.violations.length > 0 ? 'warned' : 'allowed',
+        result: result.blocked
+          ? 'blocked'
+          : result.redactedContent
+            ? 'redacted'
+            : result.violations.length > 0
+              ? 'warned'
+              : 'allowed',
         violations: result.violations.length,
         processingTimeMs: result.processingTimeMs,
       };
@@ -328,7 +372,10 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
       if (mergedConfig.audit.level === 'verbose') {
         entry.details = {
           piiCount: result.piiFindings.length,
-          injectionScore: result.injectionFindings.reduce((s, f) => s + f.score, 0),
+          injectionScore: result.injectionFindings.reduce(
+            (s, f) => s + f.score,
+            0
+          ),
           toxicityCount: result.toxicityFindings.length,
           complianceCount: result.complianceViolations.length,
         };
@@ -342,12 +389,17 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
   }
 
   // ---- Helper: create hook result ----
-  function createHookResult(result: GuardResult, config: Required<OpenClawSkillConfig>): HookResult {
+  function createHookResult(
+    result: GuardResult,
+    config: Required<OpenClawSkillConfig>
+  ): HookResult {
     return {
       proceed: !result.blocked,
       modifiedContent: result.redactedContent,
       guardResult: result,
-      userMessage: result.blocked ? (config.blockedMessage || DEFAULT_CONFIG.blockedMessage) : undefined,
+      userMessage: result.blocked
+        ? config.blockedMessage || DEFAULT_CONFIG.blockedMessage
+        : undefined,
     };
   }
 
@@ -357,7 +409,8 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
 
   const manifest: SkillManifest = {
     name: 'aicofounder-guardrails',
-    description: 'AI guardrails - PII detection, prompt injection blocking, compliance enforcement, cost tracking',
+    description:
+      'AI guardrails - PII detection, prompt injection blocking, compliance enforcement, cost tracking',
     version: '1.0.0',
     author: 'Waymaker',
     capabilities: [
@@ -420,7 +473,10 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
   // =========================================================================
 
   const hooks: OpenClawHooks = {
-    beforeMessage: async (message: OpenClawMessage, context: OpenClawContext): Promise<HookResult> => {
+    beforeMessage: async (
+      message: OpenClawMessage,
+      context: OpenClawContext
+    ): Promise<HookResult> => {
       // Check channel restrictions
       if (mergedConfig.allowedChannels.length > 0 && context.channel) {
         if (!mergedConfig.allowedChannels.includes(context.channel)) {
@@ -428,13 +484,15 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
             allowed: false,
             blocked: true,
             reason: `Channel '${context.channel}' is not in the allowed channels list`,
-            violations: [{
-              rule: 'channel-restriction',
-              type: 'access',
-              severity: 'high',
-              message: `Channel '${context.channel}' not allowed`,
-              action: 'block',
-            }],
+            violations: [
+              {
+                rule: 'channel-restriction',
+                type: 'access',
+                severity: 'high',
+                message: `Channel '${context.channel}' not allowed`,
+                action: 'block',
+              },
+            ],
             piiFindings: [],
             injectionFindings: [],
             toxicityFindings: [],
@@ -446,18 +504,37 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
         }
       }
 
-      const result = guardText(message.content, mergedConfig, 'input', budgetTracker, context);
+      const result = guardText(
+        message.content,
+        mergedConfig,
+        'input',
+        budgetTracker,
+        context
+      );
       recordStats(result, 'input_guard', context);
       return createHookResult(result, mergedConfig);
     },
 
-    afterMessage: async (message: OpenClawMessage, context: OpenClawContext): Promise<HookResult> => {
-      const result = guardText(message.content, mergedConfig, 'output', budgetTracker, context);
+    afterMessage: async (
+      message: OpenClawMessage,
+      context: OpenClawContext
+    ): Promise<HookResult> => {
+      const result = guardText(
+        message.content,
+        mergedConfig,
+        'output',
+        budgetTracker,
+        context
+      );
       recordStats(result, 'output_guard', context);
       return createHookResult(result, mergedConfig);
     },
 
-    beforeToolCall: async (tool: string, args: unknown, context: OpenClawContext): Promise<HookResult> => {
+    beforeToolCall: async (
+      tool: string,
+      args: unknown,
+      context: OpenClawContext
+    ): Promise<HookResult> => {
       if (!mergedConfig.guardToolCalls) {
         const passResult: GuardResult = {
           allowed: true,
@@ -473,18 +550,29 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
       }
 
       // Serialize args to check for PII/injection in tool arguments
-      const argsText = typeof args === 'string' ? args : JSON.stringify(args ?? '');
+      const argsText =
+        typeof args === 'string' ? args : JSON.stringify(args ?? '');
       const fullText = `Tool: ${tool}\nArgs: ${argsText}`;
 
-      const result = guardText(fullText, mergedConfig, 'input', budgetTracker, context);
+      const result = guardText(
+        fullText,
+        mergedConfig,
+        'input',
+        budgetTracker,
+        context
+      );
       recordStats(result, 'tool_guard', context);
 
       const hookResult = createHookResult(result, mergedConfig);
       if (result.redactedContent) {
         // Try to parse back the redacted args
         try {
-          const redactedArgs = result.redactedContent.replace(/^Tool:.*\nArgs:\s*/, '');
-          hookResult.modifiedArgs = typeof args === 'string' ? redactedArgs : JSON.parse(redactedArgs);
+          const redactedArgs = result.redactedContent.replace(
+            /^Tool:.*\nArgs:\s*/,
+            ''
+          );
+          hookResult.modifiedArgs =
+            typeof args === 'string' ? redactedArgs : JSON.parse(redactedArgs);
         } catch {
           hookResult.modifiedArgs = args;
         }
@@ -492,7 +580,11 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
       return hookResult;
     },
 
-    afterToolCall: async (tool: string, result: unknown, context: OpenClawContext): Promise<HookResult> => {
+    afterToolCall: async (
+      tool: string,
+      result: unknown,
+      context: OpenClawContext
+    ): Promise<HookResult> => {
       if (!mergedConfig.guardToolCalls) {
         const passResult: GuardResult = {
           allowed: true,
@@ -507,8 +599,15 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
         return { proceed: true, guardResult: passResult };
       }
 
-      const resultText = typeof result === 'string' ? result : JSON.stringify(result ?? '');
-      const guardResult = guardText(resultText, mergedConfig, 'output', budgetTracker, context);
+      const resultText =
+        typeof result === 'string' ? result : JSON.stringify(result ?? '');
+      const guardResult = guardText(
+        resultText,
+        mergedConfig,
+        'output',
+        budgetTracker,
+        context
+      );
       recordStats(guardResult, 'tool_guard', context);
       return createHookResult(guardResult, mergedConfig);
     },
@@ -519,7 +618,9 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
   // =========================================================================
 
   const commands: OpenClawSkill['commands'] = {
-    '/aicofounder-status': async (context: OpenClawContext): Promise<string> => {
+    '/aicofounder-status': async (
+      context: OpenClawContext
+    ): Promise<string> => {
       const report: GuardReport = {
         totalChecks: stats.totalChecks,
         blocked: stats.blocked,
@@ -530,7 +631,9 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
         injectionAttempts: stats.injectionAttempts,
         injectionByCategory: { ...stats.injectionByCategory },
         toxicityByCategory: { ...stats.toxicityByCategory },
-        complianceViolationsByFramework: { ...stats.complianceViolationsByFramework },
+        complianceViolationsByFramework: {
+          ...stats.complianceViolationsByFramework,
+        },
         totalCost: budgetTracker?.getSpent() ?? 0,
         budgetRemaining: budgetTracker?.getRemaining() ?? 0,
         auditEntries: auditLog.length,
@@ -538,10 +641,20 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
         lastCheckAt: stats.lastCheckAt,
       };
 
-      recordStats({
-        allowed: true, blocked: false, violations: [], piiFindings: [],
-        injectionFindings: [], toxicityFindings: [], complianceViolations: [], processingTimeMs: 0,
-      }, 'command', context);
+      recordStats(
+        {
+          allowed: true,
+          blocked: false,
+          violations: [],
+          piiFindings: [],
+          injectionFindings: [],
+          toxicityFindings: [],
+          complianceViolations: [],
+          processingTimeMs: 0,
+        },
+        'command',
+        context
+      );
 
       return formatGuardReport(report, context.channel);
     },
@@ -564,7 +677,9 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
       return formatCostReport(report, context.channel);
     },
 
-    '/aicofounder-compliance': async (context: OpenClawContext): Promise<string> => {
+    '/aicofounder-compliance': async (
+      context: OpenClawContext
+    ): Promise<string> => {
       if (mergedConfig.compliance.length === 0) {
         return `No compliance frameworks configured. Available: ${getAvailableFrameworks().join(', ')}`;
       }
@@ -572,19 +687,30 @@ export function createCoFounderSkill(config?: Partial<OpenClawSkillConfig>): Ope
       const report: ComplianceReport = {
         frameworks: mergedConfig.compliance,
         totalChecks: stats.totalChecks,
-        totalViolations: Object.values(stats.complianceViolationsByFramework).reduce((a, b) => a + b, 0),
+        totalViolations: Object.values(
+          stats.complianceViolationsByFramework
+        ).reduce((a, b) => a + b, 0),
         violationsByFramework: { ...stats.complianceViolationsByFramework },
         recentViolations: auditLog
-          .filter((e) => e.details && (e.details as Record<string, unknown>).complianceCount)
+          .filter(
+            (e) =>
+              e.details &&
+              (e.details as Record<string, unknown>).complianceCount
+          )
           .slice(-10)
-          .flatMap(() => []),  // Simplified - in production would store actual violations
-        compliant: Object.values(stats.complianceViolationsByFramework).every((v) => v === 0),
+          .flatMap(() => []), // Simplified - in production would store actual violations
+        compliant: Object.values(stats.complianceViolationsByFramework).every(
+          (v) => v === 0
+        ),
       };
 
       return formatComplianceReport(report, context.channel);
     },
 
-    '/aicofounder-scan': async (context: OpenClawContext, text: string): Promise<string> => {
+    '/aicofounder-scan': async (
+      context: OpenClawContext,
+      text: string
+    ): Promise<string> => {
       if (!text || text.trim().length === 0) {
         return 'Usage: /aicofounder-scan <text to scan>\nScans text for PII, injection attempts, toxicity, and compliance violations.';
       }

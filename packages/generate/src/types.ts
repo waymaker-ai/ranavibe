@@ -4,9 +4,28 @@ import { z } from 'zod';
 // Core Types
 // ============================================================================
 
-export type Framework = 'react' | 'next' | 'express' | 'fastify' | 'node' | 'unknown';
-export type FileType = 'component' | 'api' | 'util' | 'test' | 'config' | 'schema' | 'style';
-export type Language = 'typescript' | 'javascript' | 'json' | 'yaml' | 'sql' | 'prisma';
+export type Framework =
+  | 'react'
+  | 'next'
+  | 'express'
+  | 'fastify'
+  | 'node'
+  | 'unknown';
+export type FileType =
+  | 'component'
+  | 'api'
+  | 'util'
+  | 'test'
+  | 'config'
+  | 'schema'
+  | 'style';
+export type Language =
+  | 'typescript'
+  | 'javascript'
+  | 'json'
+  | 'yaml'
+  | 'sql'
+  | 'prisma';
 export type Complexity = 'simple' | 'moderate' | 'complex';
 
 // ============================================================================
@@ -35,7 +54,15 @@ export interface EntityRelation {
 
 export interface Action {
   name: string;
-  type: 'create' | 'read' | 'update' | 'delete' | 'auth' | 'payment' | 'upload' | 'custom';
+  type:
+    | 'create'
+    | 'read'
+    | 'update'
+    | 'delete'
+    | 'auth'
+    | 'payment'
+    | 'upload'
+    | 'custom';
   description: string;
 }
 
@@ -226,8 +253,21 @@ export interface CodePattern {
   example: string;
 }
 
-export type TestingFramework = 'jest' | 'vitest' | 'mocha' | 'playwright' | 'cypress' | 'unknown';
-export type StateManagement = 'redux' | 'zustand' | 'jotai' | 'recoil' | 'context' | 'none' | 'unknown';
+export type TestingFramework =
+  | 'jest'
+  | 'vitest'
+  | 'mocha'
+  | 'playwright'
+  | 'cypress'
+  | 'unknown';
+export type StateManagement =
+  | 'redux'
+  | 'zustand'
+  | 'jotai'
+  | 'recoil'
+  | 'context'
+  | 'none'
+  | 'unknown';
 
 // ============================================================================
 // Security Types
@@ -350,7 +390,17 @@ export interface Template {
   id: string;
   name: string;
   description: string;
-  category: 'component' | 'api' | 'database' | 'auth' | 'payment' | 'utility' | 'security' | 'test' | 'state' | 'data';
+  category:
+    | 'component'
+    | 'api'
+    | 'database'
+    | 'auth'
+    | 'payment'
+    | 'utility'
+    | 'security'
+    | 'test'
+    | 'state'
+    | 'data';
   framework: Framework[];
   tags: string[];
   code: string;
@@ -433,7 +483,7 @@ export interface FileModification {
 export interface FileConflict {
   path: string;
   type: 'exists' | 'naming' | 'import';
-  resolution: 'overwrite' | 'rename' | 'merge' | 'skip';
+  resolution: 'ask' | 'overwrite' | 'rename' | 'merge' | 'skip';
   message: string;
 }
 
@@ -444,71 +494,108 @@ export interface FileConflict {
 export const ParsedIntentSchema = z.object({
   feature: z.string(),
   description: z.string(),
-  entities: z.array(z.object({
-    name: z.string(),
-    fields: z.array(z.object({
+  entities: z.array(
+    z.object({
       name: z.string(),
-      type: z.string(),
-      required: z.boolean(),
-      unique: z.boolean().optional(),
-      default: z.string().optional(),
-    })),
-    relations: z.array(z.object({
-      type: z.enum(['one-to-one', 'one-to-many', 'many-to-many']),
-      target: z.string(),
-      through: z.string().optional(),
-    })),
-  })),
-  actions: z.array(z.object({
-    name: z.string(),
-    type: z.enum(['create', 'read', 'update', 'delete', 'auth', 'payment', 'upload', 'custom']),
-    description: z.string(),
-  })),
-  constraints: z.array(z.object({
-    type: z.enum(['security', 'performance', 'ux', 'accessibility', 'compliance']),
-    requirement: z.string(),
-    priority: z.enum(['required', 'preferred', 'optional']),
-  })),
+      fields: z.array(
+        z.object({
+          name: z.string(),
+          type: z.string(),
+          required: z.boolean(),
+          unique: z.boolean().optional(),
+          default: z.string().optional(),
+        })
+      ),
+      relations: z.array(
+        z.object({
+          type: z.enum(['one-to-one', 'one-to-many', 'many-to-many']),
+          target: z.string(),
+          through: z.string().optional(),
+        })
+      ),
+    })
+  ),
+  actions: z.array(
+    z.object({
+      name: z.string(),
+      type: z.enum([
+        'create',
+        'read',
+        'update',
+        'delete',
+        'auth',
+        'payment',
+        'upload',
+        'custom',
+      ]),
+      description: z.string(),
+    })
+  ),
+  constraints: z.array(
+    z.object({
+      type: z.enum([
+        'security',
+        'performance',
+        'ux',
+        'accessibility',
+        'compliance',
+      ]),
+      requirement: z.string(),
+      priority: z.enum(['required', 'preferred', 'optional']),
+    })
+  ),
   framework: z.enum(['react', 'next', 'express', 'fastify', 'node', 'unknown']),
-  integrations: z.array(z.object({
-    service: z.string(),
-    purpose: z.string(),
-    required: z.boolean(),
-  })),
+  integrations: z.array(
+    z.object({
+      service: z.string(),
+      purpose: z.string(),
+      required: z.boolean(),
+    })
+  ),
   tags: z.array(z.string()),
 });
 
 export const ImplementationPlanSchema = z.object({
-  steps: z.array(z.object({
-    id: z.string(),
-    description: z.string(),
-    type: z.enum(['create', 'modify', 'delete']),
-    files: z.array(z.string()),
-    dependencies: z.array(z.string()),
-    estimatedLines: z.number(),
-    order: z.number(),
-  })),
-  dependencies: z.array(z.object({
-    name: z.string(),
-    version: z.string(),
-    dev: z.boolean(),
-    reason: z.string(),
-  })),
-  estimatedComplexity: z.enum(['simple', 'moderate', 'complex']),
-  files: z.array(z.object({
-    path: z.string(),
-    type: z.enum(['create', 'modify', 'delete']),
-    description: z.string(),
-  })),
-  tests: z.array(z.object({
-    file: z.string(),
-    testCases: z.array(z.object({
-      name: z.string(),
-      type: z.enum(['unit', 'integration', 'e2e']),
+  steps: z.array(
+    z.object({
+      id: z.string(),
       description: z.string(),
-    })),
-    coverage: z.number(),
-  })),
+      type: z.enum(['create', 'modify', 'delete']),
+      files: z.array(z.string()),
+      dependencies: z.array(z.string()),
+      estimatedLines: z.number(),
+      order: z.number(),
+    })
+  ),
+  dependencies: z.array(
+    z.object({
+      name: z.string(),
+      version: z.string(),
+      dev: z.boolean(),
+      reason: z.string(),
+    })
+  ),
+  estimatedComplexity: z.enum(['simple', 'moderate', 'complex']),
+  files: z.array(
+    z.object({
+      path: z.string(),
+      type: z.enum(['create', 'modify', 'delete']),
+      description: z.string(),
+    })
+  ),
+  tests: z.array(
+    z.object({
+      file: z.string(),
+      testCases: z.array(
+        z.object({
+          name: z.string(),
+          type: z.enum(['unit', 'integration', 'e2e']),
+          description: z.string(),
+        })
+      ),
+      coverage: z.number(),
+    })
+  ),
   estimatedTime: z.string(),
   securityNotes: z.array(z.string()),
 });

@@ -10,9 +10,17 @@ import { createContext, runInContext, Script } from 'node:vm';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createFilesystemGuard } from './guards/filesystem-guard.js';
-import { createNetworkGuard, validateRequestOptions } from './guards/network-guard.js';
+import {
+  createNetworkGuard,
+  validateRequestOptions,
+} from './guards/network-guard.js';
 import { createProcessGuard } from './guards/process-guard.js';
-import type { WorkerRequest, WorkerResponse, SandboxResult, Violation } from './types.js';
+import type {
+  WorkerRequest,
+  WorkerResponse,
+  SandboxResult,
+  Violation,
+} from './types.js';
 
 function sendMessage(msg: WorkerResponse): void {
   parentPort?.postMessage(msg);
@@ -33,24 +41,41 @@ async function execute(request: WorkerRequest): Promise<void> {
   let output = '';
 
   // Set up guards
-  const fsGuard = createFilesystemGuard(policy.filesystem, policy.limits, workingDir);
+  const fsGuard = createFilesystemGuard(
+    policy.filesystem,
+    policy.limits,
+    workingDir
+  );
   const netGuard = createNetworkGuard(policy.network);
   const procGuard = createProcessGuard(policy.process);
 
   // Capture console output
   const capturedConsole = {
     log: (...args: unknown[]) => {
-      const line = args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ') + '\n';
+      const line =
+        args
+          .map((a) => (typeof a === 'string' ? a : JSON.stringify(a)))
+          .join(' ') + '\n';
       output += line;
       sendOutput(line);
     },
     error: (...args: unknown[]) => {
-      const line = '[stderr] ' + args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ') + '\n';
+      const line =
+        '[stderr] ' +
+        args
+          .map((a) => (typeof a === 'string' ? a : JSON.stringify(a)))
+          .join(' ') +
+        '\n';
       output += line;
       sendOutput(line);
     },
     warn: (...args: unknown[]) => {
-      const line = '[warn] ' + args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ') + '\n';
+      const line =
+        '[warn] ' +
+        args
+          .map((a) => (typeof a === 'string' ? a : JSON.stringify(a)))
+          .join(' ') +
+        '\n';
       output += line;
       sendOutput(line);
     },
@@ -73,24 +98,55 @@ async function execute(request: WorkerRequest): Promise<void> {
     if (moduleName === 'child_process' || moduleName === 'node:child_process') {
       return createGuardedChildProcess(procGuard);
     }
-    if (moduleName === 'http' || moduleName === 'node:http' || moduleName === 'https' || moduleName === 'node:https') {
+    if (
+      moduleName === 'http' ||
+      moduleName === 'node:http' ||
+      moduleName === 'https' ||
+      moduleName === 'node:https'
+    ) {
       return createGuardedHttp(moduleName, netGuard);
     }
     if (moduleName === 'net' || moduleName === 'node:net') {
       return createGuardedNet(netGuard);
     }
     // Block dangerous modules
-    const blocked = ['child_process', 'cluster', 'dgram', 'dns', 'tls', 'worker_threads'];
-    if (blocked.includes(moduleName) || blocked.includes(moduleName.replace('node:', ''))) {
-      throw new Error(`SANDBOX: module "${moduleName}" is not available in the sandbox`);
+    const blocked = [
+      'child_process',
+      'cluster',
+      'dgram',
+      'dns',
+      'tls',
+      'worker_threads',
+    ];
+    if (
+      blocked.includes(moduleName) ||
+      blocked.includes(moduleName.replace('node:', ''))
+    ) {
+      throw new Error(
+        `SANDBOX: module "${moduleName}" is not available in the sandbox`
+      );
     }
     // Allow safe built-ins
-    const safe = ['util', 'events', 'stream', 'string_decoder', 'querystring', 'url', 'buffer', 'crypto', 'os', 'assert', 'timers'];
+    const safe = [
+      'util',
+      'events',
+      'stream',
+      'string_decoder',
+      'querystring',
+      'url',
+      'buffer',
+      'crypto',
+      'os',
+      'assert',
+      'timers',
+    ];
     const baseName = moduleName.replace('node:', '');
     if (safe.includes(baseName)) {
       return require(moduleName);
     }
-    throw new Error(`SANDBOX: module "${moduleName}" is not available in the sandbox`);
+    throw new Error(
+      `SANDBOX: module "${moduleName}" is not available in the sandbox`
+    );
   }
 
   // Build sandbox context
@@ -109,10 +165,18 @@ async function execute(request: WorkerRequest): Promise<void> {
       arch: process.arch,
       hrtime: process.hrtime,
       stdout: {
-        write: (data: string) => { output += data; sendOutput(data); return true; },
+        write: (data: string) => {
+          output += data;
+          sendOutput(data);
+          return true;
+        },
       },
       stderr: {
-        write: (data: string) => { output += '[stderr] ' + data; sendOutput(data); return true; },
+        write: (data: string) => {
+          output += '[stderr] ' + data;
+          sendOutput(data);
+          return true;
+        },
       },
     },
     Buffer: Buffer,
@@ -136,13 +200,16 @@ async function execute(request: WorkerRequest): Promise<void> {
   try {
     const script = new Script(code, {
       filename: 'sandbox.js',
-      timeout,
     });
 
     const result = script.runInContext(context, { timeout });
 
     // If result is a promise, await it with timeout
-    if (result && typeof result === 'object' && typeof result.then === 'function') {
+    if (
+      result &&
+      typeof result === 'object' &&
+      typeof result.then === 'function'
+    ) {
       const timeoutPromise = new Promise<never>((_, reject) => {
         setTimeout(() => {
           reject(new Error('SANDBOX: execution timed out'));
@@ -155,7 +222,10 @@ async function execute(request: WorkerRequest): Promise<void> {
       exitCode = err.code;
     } else {
       const message = err instanceof Error ? err.message : String(err);
-      if (message.includes('timed out') || message.includes('Script execution timed out')) {
+      if (
+        message.includes('timed out') ||
+        message.includes('Script execution timed out')
+      ) {
         violations.push({
           type: 'timeout',
           rule: `timeout (${timeout}ms)`,
@@ -192,7 +262,7 @@ async function execute(request: WorkerRequest): Promise<void> {
     violations: allViolations,
     resourceUsage: {
       cpuMs: duration, // approximation in worker
-      memoryMB: Math.round(memUsage.heapUsed / 1024 / 1024 * 100) / 100,
+      memoryMB: Math.round((memUsage.heapUsed / 1024 / 1024) * 100) / 100,
       networkBytes: netGuard.state.bytesTransferred,
       filesAccessed: Array.from(fsGuard.state.filesAccessed),
     },
@@ -210,7 +280,9 @@ class SandboxExit {
 
 // ── Guarded module factories ────────────────────────────────────────────────
 
-function createGuardedChildProcess(guard: ReturnType<typeof createProcessGuard>) {
+function createGuardedChildProcess(
+  guard: ReturnType<typeof createProcessGuard>
+) {
   function blockedSpawn(command: string, ...args: unknown[]) {
     if (!guard.checkCommand(command)) {
       throw new Error(`SANDBOX: command "${command}" is not allowed`);
@@ -218,7 +290,9 @@ function createGuardedChildProcess(guard: ReturnType<typeof createProcessGuard>)
     if (!guard.onProcessStart()) {
       throw new Error(`SANDBOX: max concurrent processes exceeded`);
     }
-    throw new Error(`SANDBOX: child_process.spawn is not available in the sandbox`);
+    throw new Error(
+      `SANDBOX: child_process.spawn is not available in the sandbox`
+    );
   }
 
   return {
@@ -227,46 +301,60 @@ function createGuardedChildProcess(guard: ReturnType<typeof createProcessGuard>)
       if (!guard.checkCommand(cmd)) {
         const lastArg = args[args.length - 1];
         if (typeof lastArg === 'function') {
-          (lastArg as Function)(new Error(`SANDBOX: command "${cmd}" is not allowed`));
+          (lastArg as Function)(
+            new Error(`SANDBOX: command "${cmd}" is not allowed`)
+          );
           return;
         }
         throw new Error(`SANDBOX: command "${cmd}" is not allowed`);
       }
-      throw new Error(`SANDBOX: child_process.exec is not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: child_process.exec is not available in the sandbox`
+      );
     },
     execSync: (cmd: string) => {
       if (!guard.checkCommand(cmd)) {
         throw new Error(`SANDBOX: command "${cmd}" is not allowed`);
       }
-      throw new Error(`SANDBOX: child_process.execSync is not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: child_process.execSync is not available in the sandbox`
+      );
     },
     execFile: blockedSpawn,
-    fork: () => { throw new Error(`SANDBOX: child_process.fork is not available`); },
+    fork: () => {
+      throw new Error(`SANDBOX: child_process.fork is not available`);
+    },
     spawnSync: (cmd: string) => {
       if (!guard.checkCommand(cmd)) {
         throw new Error(`SANDBOX: command "${cmd}" is not allowed`);
       }
-      throw new Error(`SANDBOX: child_process.spawnSync is not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: child_process.spawnSync is not available in the sandbox`
+      );
     },
   };
 }
 
 function createGuardedHttp(
   moduleName: string,
-  guard: ReturnType<typeof createNetworkGuard>,
+  guard: ReturnType<typeof createNetworkGuard>
 ) {
   return {
     request: (options: Record<string, unknown>, callback?: Function) => {
       if (!validateRequestOptions(options as any, guard)) {
         throw new Error(`SANDBOX: network connection blocked by policy`);
       }
-      throw new Error(`SANDBOX: direct HTTP requests are not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: direct HTTP requests are not available in the sandbox`
+      );
     },
     get: (options: Record<string, unknown>, callback?: Function) => {
       if (!validateRequestOptions(options as any, guard)) {
         throw new Error(`SANDBOX: network connection blocked by policy`);
       }
-      throw new Error(`SANDBOX: direct HTTP requests are not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: direct HTTP requests are not available in the sandbox`
+      );
     },
     createServer: () => {
       throw new Error(`SANDBOX: creating servers is not allowed`);
@@ -276,16 +364,24 @@ function createGuardedHttp(
 
 function createGuardedNet(guard: ReturnType<typeof createNetworkGuard>) {
   return {
-    connect: (options: { host?: string; port?: number } | number, ...args: unknown[]) => {
-      const host = typeof options === 'object' ? (options.host || 'localhost') : 'localhost';
-      const port = typeof options === 'number' ? options : (options.port || 0);
+    connect: (
+      options: { host?: string; port?: number } | number,
+      ...args: unknown[]
+    ) => {
+      const host =
+        typeof options === 'object' ? options.host || 'localhost' : 'localhost';
+      const port = typeof options === 'number' ? options : options.port || 0;
       if (!guard.checkConnection(host, port)) {
-        throw new Error(`SANDBOX: connection to ${host}:${port} blocked by policy`);
+        throw new Error(
+          `SANDBOX: connection to ${host}:${port} blocked by policy`
+        );
       }
       throw new Error(`SANDBOX: net.connect is not available in the sandbox`);
     },
     createConnection: (...args: unknown[]) => {
-      throw new Error(`SANDBOX: net.createConnection is not available in the sandbox`);
+      throw new Error(
+        `SANDBOX: net.createConnection is not available in the sandbox`
+      );
     },
     createServer: () => {
       throw new Error(`SANDBOX: creating servers is not allowed`);

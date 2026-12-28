@@ -195,9 +195,7 @@ export async function requestResponseLoggingExample() {
   const request: RanaChatRequest = {
     provider: 'anthropic',
     model: 'claude-sonnet-4-5-20250929',
-    messages: [
-      { role: 'user', content: 'Hello, how are you?' },
-    ],
+    messages: [{ role: 'user', content: 'Hello, how are you?' }],
   };
 
   const requestId = 'req-123';
@@ -268,7 +266,7 @@ export function globalLoggerExample() {
   // Import the global logger
   import('./logger.js').then(({ logger }) => {
     logger.info('Using global logger');
-    logger.setContext({ app: 'cofounder' });
+    logger.setContext({ metadata: { app: 'cofounder' } });
     logger.info('With context');
   });
 }
