@@ -8,13 +8,14 @@ import { useRef, useState } from 'react';
 
 const links = [
   ['/playground', 'Playground'],
-  ['/checklist', 'Launch checklist'],
+  ['/assessment', 'Risk assessment'],
   ['/docs', 'Docs'],
   ['/training', 'Training'],
   ['/blog', 'Journal'],
   ['/pricing', 'Pricing'],
 ];
 const more = [
+  ['/checklist', 'Launch checklist'],
   ['/about', 'About'],
   ['/compare', 'Compare'],
   ['/case-studies', 'Case studies'],

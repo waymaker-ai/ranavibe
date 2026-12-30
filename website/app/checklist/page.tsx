@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Plan } from './plan';
 export const metadata: Metadata = {
   title: 'Free AI agent launch checklist',
@@ -13,6 +14,11 @@ export default function Checklist() {
       <p className="cf-lead">
         Choose a workflow. Mark each check only after your team sees the
         expected result in a test environment. Download your plan at any point.
+      </p>
+      <p className="cf-resources">
+        <Link href="/assessment">
+          Have your own procedure? Assess the risks and simulate review rules →
+        </Link>
       </p>
       <Plan />
     </section>

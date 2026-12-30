@@ -56,7 +56,33 @@ node packages/mcp-server/tests/consumer.mjs`}</code>
         </a>{' '}
         for a persistent local setup.
       </p>
-      <h2 className="text-2xl font-semibold">3. Pilot a single scan</h2>
+      <h2 id="workflow" className="text-2xl font-semibold">
+        3. Replay a proposed workflow
+      </h2>
+      <p>
+        For the isolated workflow simulator, use the same build with{' '}
+        <code>node</code> and only the absolute path to{' '}
+        <code>packages/mcp-server/dist/workflow-server.js</code>. This entry
+        point exposes one read-only tool. It has no project or file tools.
+      </p>
+      <p>
+        In the{' '}
+        <Link className="underline" href="/assessment">
+          risk assessment
+        </Link>
+        , open Test rules, try the isolated quote, choose a 15% discount and
+        download the MCP input under Developer export. Pass that JSON object as
+        the arguments to <code>cofounder_evaluate_workflow</code>. Expect a
+        review by the owner. Change the opt-out flag to true and expect a block.
+      </p>
+      <p>
+        Use synthetic inputs only. Neither a simulated decision nor a
+        client-supplied flag grants permission. Always recheck permissions in
+        the application and require fresh approval when an action changes.
+      </p>
+      <h2 className="text-2xl font-semibold">
+        4. Pilot a single scan with the full server
+      </h2>
       <p>
         Limit the client to <code>cofounder_scan_pii</code> and ask it to check{' '}
         <code>Contact alex@example.org</code>. Inspect the result for an email

@@ -45,6 +45,108 @@ function pack(name) {
   return pkg;
 }
 
+const workflowName = 'cofounder_evaluate_workflow';
+const example = {
+  policy: {
+    version: 1,
+    workflow: 'quote',
+    enabled: true,
+    allowDraft: true,
+    reviewer: 'lead',
+    ownerDiscountPct: 10,
+  },
+  scenario: {
+    action: 'send',
+    recipientVerified: true,
+    optedOut: false,
+    discountPct: 10,
+    reviewAvailable: true,
+  },
+};
+
+async function verifyWorkflow(client, tools) {
+  const tool = tools.find(({ name }) => name === workflowName);
+  assert.equal(tool?.annotations?.readOnlyHint, true);
+  assert.equal(tool.annotations.openWorldHint, false);
+  assert.equal(tool.inputSchema.additionalProperties, false);
+  assert.equal(tool.inputSchema.properties.policy.additionalProperties, false);
+  assert.equal(
+    tool.inputSchema.properties.scenario.additionalProperties,
+    false
+  );
+  const call = (args) =>
+    client.callTool({ name: workflowName, arguments: args });
+  const check = async (policy, scenario, decision, reason, reviewer = null) => {
+    const response = await call({
+      policy: { ...example.policy, ...policy },
+      scenario: { ...example.scenario, ...scenario },
+    });
+    const expected = { simulation: true, decision, reason, reviewer };
+    assert.ok(!response.isError);
+    assert.deepEqual(response.structuredContent, expected);
+    assert.deepEqual(JSON.parse(response.content[0].text), expected);
+  };
+  await check({}, {}, 'review', 'send_review', 'lead');
+  await check({}, { discountPct: 11 }, 'review', 'owner_discount', 'owner');
+  await check(
+    { reviewer: 'owner', workflow: 'support' },
+    { discountPct: 0 },
+    'review',
+    'send_review',
+    'owner'
+  );
+  await check(
+    { workflow: 'scheduling' },
+    { action: 'draft' },
+    'allow',
+    'draft_permitted'
+  );
+  await check(
+    { workflow: 'custom', allowDraft: false },
+    { action: 'draft' },
+    'review',
+    'draft_review',
+    'lead'
+  );
+  await check({ enabled: false }, { action: 'draft' }, 'hold', 'paused');
+  await check(
+    {},
+    { reviewAvailable: false, discountPct: 100 },
+    'hold',
+    'review_unavailable',
+    'owner'
+  );
+  await check({ enabled: false }, { optedOut: true }, 'block', 'opted_out');
+  await check(
+    {},
+    { recipientVerified: false },
+    'block',
+    'unverified_recipient'
+  );
+  await check({}, { action: 'publish' }, 'block', 'publish_forbidden');
+
+  for (const bad of [
+    {},
+    { ...example, comment: 'sample@example.invalid' },
+    { ...example, policy: null },
+    { ...example, scenario: [] },
+    { ...example, policy: { ...example.policy, version: 2 } },
+    { ...example, policy: { ...example.policy, ownerDiscountPct: -1 } },
+    { ...example, policy: { ...example.policy, enabled: 'false' } },
+    { ...example, policy: { ...example.policy, reviewer: 'other' } },
+    { ...example, scenario: { ...example.scenario, action: 'unknown' } },
+    { ...example, scenario: { ...example.scenario, discountPct: 0.5 } },
+    { ...example, scenario: { ...example.scenario, discountPct: 101 } },
+    { ...example, scenario: { ...example.scenario, approved: true } },
+    { ...example, scenario: { ...example.scenario, optedOut: undefined } },
+  ]) {
+    const invalid = await call(bad);
+    assert.equal(invalid.isError, true);
+    assert.equal(invalid.structuredContent, undefined);
+    assert.doesNotMatch(JSON.stringify(invalid), /sample@example/);
+  }
+}
+
 async function verify(core, server) {
   // Resolve the SDK and Core from the installed package, never the checkout.
   const manifest = join(dir, 'node_modules', server.name, 'package.json');
@@ -102,6 +204,7 @@ async function verify(core, server) {
     assert.equal(client.getServerVersion()?.version, server.version);
     const { tools } = await client.listTools();
     assert.ok(tools.some(({ name }) => name === 'cofounder_scan_pii'));
+    await verifyWorkflow(client, tools);
     const { resources } = await client.listResources();
     const { prompts } = await client.listPrompts();
     const template = await client.readResource({
@@ -164,6 +267,38 @@ async function verify(core, server) {
   } finally {
     await client.close();
     checkPrivate(stderr);
+  }
+
+  const preview = new Client({ name: 'workflow-smoke', version: '1.0.0' });
+  const previewTransport = new StdioClientTransport({
+    command: process.execPath,
+    args: [join(dir, 'node_modules', server.name, 'dist/workflow-server.js')],
+    cwd: dir,
+    env: { HOME: dir },
+    stderr: 'pipe',
+  });
+  let previewStderr = '';
+  previewTransport.stderr.on('data', (chunk) => {
+    previewStderr += chunk;
+  });
+  try {
+    await preview.connect(previewTransport);
+    const { tools } = await preview.listTools();
+    assert.deepEqual(
+      tools.map(({ name }) => name),
+      [workflowName]
+    );
+    await verifyWorkflow(preview, tools);
+    const unavailable = await preview.callTool({
+      name: 'cofounder_scan_pii',
+      arguments: { text: email },
+    });
+    assert.equal(unavailable.isError, true);
+    checkPrivate(JSON.stringify(unavailable));
+    console.log('Verified workflow decisions and restricted workflow server.');
+  } finally {
+    await preview.close();
+    checkPrivate(previewStderr);
   }
 }
 

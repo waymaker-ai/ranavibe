@@ -15,10 +15,10 @@ const steps = [
   },
   {
     icon: Route,
-    title: 'Set review rules',
-    body: 'Decide who can look up records, approve outgoing messages and stop an unexpected action.',
-    href: '/checklist',
-    action: 'Plan your tests',
+    title: 'Assess a workflow',
+    body: 'Start from a procedure or choose among 63 automation ideas. Score four risks, rehearse decisions and print a client report.',
+    href: '/assessment',
+    action: 'Start the assessment',
   },
   {
     icon: Terminal,
