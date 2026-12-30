@@ -1,0 +1,107 @@
+.rc-panel {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.rc-panel > .gro-box + .gro-box {
+  margin: 0;
+}
+.rc-panel .rc-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 17px 0;
+}
+.rc-panel .rc-options button {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.87rem;
+  padding: 12px 4px;
+}
+.rc-panel button[aria-pressed='true']:not(.bare, .btn-primary) {
+  background: var(--wash);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+.rc-panel .rc-source,
+.rc-panel .rc-inputs,
+.rc-panel .rc-clock {
+  margin-top: 18px;
+}
+.rc-panel .rc-inputs {
+  min-inline-size: 0;
+  margin-bottom: 16px;
+}
+.rc-panel .rc-inputs legend {
+  font-weight: 600;
+}
+.rc-panel .rc-inputs .gro-check {
+  margin-top: 0;
+  padding: 10px 0;
+}
+.rc-panel .rc-steps {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+  max-height: 370px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.rc-panel .rc-steps button {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.5fr) minmax(0, 2fr) minmax(90px, 1fr);
+  text-align: left;
+  justify-items: start;
+  padding: 15px;
+}
+.rc-panel .rc-steps button span:last-child {
+  justify-self: end;
+}
+.rc-panel .rc-steps small {
+  display: block;
+  font-weight: 450;
+  color: var(--text);
+  font-size: 0.88rem;
+  margin-top: 5px;
+}
+.rc-panel .rc-clock,
+.rc-panel .rc-clock span {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rc-panel .rc-clock span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+.rc-panel .rc-clock {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.rc-panel [tabindex='-1'] {
+  scroll-margin-block: 32px;
+}
+@media (max-width: 600px) {
+  .rc-panel .rc-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rc-panel .rc-options button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+  .rc-panel .rc-steps button {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .rc-panel .rc-steps button span:last-child {
+    justify-self: start;
+  }
+}

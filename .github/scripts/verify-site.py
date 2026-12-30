@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
 
-PAGES = ("", "/assessment", "/checklist", "/playground", "/docs/quick-start", "/docs/mcp", "/blog")
+PAGES = ("", "/assessment", "/governance", "/checklist", "/playground", "/docs/quick-start", "/docs/mcp", "/blog")
 ORIGIN = "https://cofounder.cx"
 
 

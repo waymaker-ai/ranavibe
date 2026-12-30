@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes';
 import { useRef, useState } from 'react';
 
 const links = [
+  ['/governance', 'Workspace'],
   ['/playground', 'Playground'],
   ['/assessment', 'Risk assessment'],
   ['/docs', 'Docs'],

@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 
 const columns = {
   Explore: [
+    ['Automation workspace', '/governance'],
     ['Risk assessment', '/assessment'],
     ['Playground', '/playground'],
     ['Launch checklist', '/checklist'],

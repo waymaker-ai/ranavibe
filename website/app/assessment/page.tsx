@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Workspace } from './workspace';
 import './assessment.css';
 
@@ -24,6 +25,9 @@ export default function Assessment() {
           Start with one task. Decide what needs a person, rehearse a failure
           and take away a plan for your team or client.
         </p>
+        <Link href="/governance" className="bare">
+          Compare workflows in the automation workspace →
+        </Link>
       </header>
       <Workspace />
     </div>

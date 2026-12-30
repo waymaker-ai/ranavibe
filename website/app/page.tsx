@@ -82,7 +82,8 @@ export default function HomePage() {
           ))}
         </div>
         <div className="cf-resources">
-          <strong>For developers</strong>
+          <Link href="/governance">Explore 78 automation ideas ↗</Link>
+          <Link href="/checklist">Launch checklist ↗</Link>
           <Link href="/docs/mcp">Run the local MCP server ↗</Link>
           <Link href="/docs/packages">Browse packages ↗</Link>
           <a href="https://github.com/waymaker-ai/ranavibe">
