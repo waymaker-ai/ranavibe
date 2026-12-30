@@ -61,7 +61,7 @@ jobs:
         id: seo
         if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event.inputs.seo != 'false' }}
         run: |
-          pnpm --filter @waymakerai/aicofounder-website --fail-if-no-match run build
+          (cd website && pnpm run build)
           python3 .github/scripts/verify-site.py
 
       - name: Report actual outcomes
