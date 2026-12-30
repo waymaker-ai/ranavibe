@@ -1,18 +1,5 @@
-# CoFounder Quality Gate Workflow
-# Runs security audit, SEO check, and LLM cost analysis on every PR
-#
-# Usage: Copy this file to your repository's .github/workflows/ directory
-# Or reference it from another workflow:
-#
-#   jobs:
-#     quality-gate:
-#       uses: waymaker-ai/cofounder/.github/workflows/aicofounder-quality-gate.yml@main
-#       with:
-#         security: true
-#         seo: true
-#         llm: true
-#         cost-budget: 500
-
+# Check this checkout with its locked dependencies. Never infer a score or
+# monthly cost from absent output. All three checks are local and read-only.
 name: CoFounder Quality Gate
 
 on:
@@ -23,228 +10,76 @@ on:
   workflow_dispatch:
     inputs:
       security:
-        description: 'Run security audit'
+        description: Run guardrail and policy regression tests
         type: boolean
         default: true
       seo:
-        description: 'Run SEO check'
+        description: Check rendered metadata and sitemap
         type: boolean
         default: true
       llm:
-        description: 'Run LLM cost analysis'
+        description: Exercise the cost estimator with sample rates
         type: boolean
         default: true
+
+permissions:
+  contents: read
 
 jobs:
   quality-gate:
     name: CoFounder Quality Gate
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-      pull-requests: write
-
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 8.12.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
-
-      - name: Install dependencies
+          node-version: 22.x
+          cache: pnpm
+      - name: Install locked workspace dependencies
+        id: install
         run: pnpm install --frozen-lockfile
 
-      - name: Install CoFounder CLI
-        run: npm install -g @waymakerai/aicofounder-cli || true
-
-      # Security Audit
-      - name: 🔒 Security Audit
+      - name: Verify guardrails and workflow policies
         id: security
         if: github.event.inputs.security != 'false'
         run: |
-          echo "Running CoFounder Security Audit..."
-          set +e
+          pnpm exec vitest run packages/guard/src packages/mcp-server/tests/workflow.test.ts packages/compliance/src/__tests__/compliance.test.ts packages/policies/src
+          node --test website/tests/assessment.mjs
 
-          # Run audit and capture output
-          aicofounder security:audit 2>&1 | tee security-output.txt
-          exit_code=${PIPESTATUS[0]}
-
-          # Parse results
-          if grep -q "CRITICAL" security-output.txt; then
-            echo "status=critical" >> $GITHUB_OUTPUT
-          elif grep -q "WARNING" security-output.txt; then
-            echo "status=warning" >> $GITHUB_OUTPUT
-          else
-            echo "status=passed" >> $GITHUB_OUTPUT
-          fi
-
-          # Extract score if available
-          score=$(grep -oP 'Score: \K\d+' security-output.txt || echo "100")
-          echo "score=$score" >> $GITHUB_OUTPUT
-
-          exit $exit_code
-        continue-on-error: true
-
-      # SEO Check
-      - name: 🔍 SEO Check
-        id: seo
-        if: github.event.inputs.seo != 'false'
-        run: |
-          echo "Running CoFounder SEO Check..."
-          set +e
-
-          aicofounder seo:check 2>&1 | tee seo-output.txt
-          exit_code=${PIPESTATUS[0]}
-
-          # Parse results
-          score=$(grep -oP 'Score: \K\d+' seo-output.txt || echo "0")
-          echo "score=$score" >> $GITHUB_OUTPUT
-
-          if [ "$score" -ge 80 ]; then
-            echo "status=passed" >> $GITHUB_OUTPUT
-          elif [ "$score" -ge 60 ]; then
-            echo "status=warning" >> $GITHUB_OUTPUT
-          else
-            echo "status=failed" >> $GITHUB_OUTPUT
-          fi
-        continue-on-error: true
-
-      # LLM Cost Analysis
-      - name: 💰 LLM Cost Analysis
+      - name: Verify cost calculations with fictional rates
         id: llm
-        if: github.event.inputs.llm != 'false'
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event.inputs.llm != 'false' }}
+        run: pnpm exec vitest run website/app/playground/__tests__/playground.test.ts -t estimateCost
+
+      - name: Build and check rendered page metadata
+        id: seo
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event.inputs.seo != 'false' }}
         run: |
-          echo "Running CoFounder LLM Cost Analysis..."
-          set +e
+          (cd website && pnpm run build)
+          python3 .github/scripts/verify-site.py
 
-          aicofounder llm:analyze 2>&1 | tee llm-output.txt
-
-          # Extract cost estimate
-          cost=$(grep -oP '\$[\d,]+' llm-output.txt | head -1 | tr -d '$,' || echo "0")
-          echo "cost=$cost" >> $GITHUB_OUTPUT
-        continue-on-error: true
-
-      # Generate Summary
-      - name: 📊 Generate Summary
-        id: summary
+      - name: Report actual outcomes
+        if: always()
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          POLICY: ${{ steps.security.outcome }}
+          METADATA: ${{ steps.seo.outcome }}
+          COST: ${{ steps.llm.outcome }}
         run: |
-          echo "## 🐟 CoFounder Quality Gate Report" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status | Score |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|-------|" >> $GITHUB_STEP_SUMMARY
-
-          # Security
-          sec_status="${{ steps.security.outputs.status || 'skipped' }}"
-          sec_score="${{ steps.security.outputs.score || 'N/A' }}"
-          if [ "$sec_status" == "passed" ]; then
-            echo "| 🔒 Security | ✅ Passed | $sec_score/100 |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$sec_status" == "warning" ]; then
-            echo "| 🔒 Security | ⚠️ Warning | $sec_score/100 |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$sec_status" == "critical" ]; then
-            echo "| 🔒 Security | ❌ Critical | $sec_score/100 |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| 🔒 Security | ⏭️ Skipped | - |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          # SEO
-          seo_status="${{ steps.seo.outputs.status || 'skipped' }}"
-          seo_score="${{ steps.seo.outputs.score || 'N/A' }}"
-          if [ "$seo_status" == "passed" ]; then
-            echo "| 🔍 SEO | ✅ Passed | $seo_score/100 |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$seo_status" == "warning" ]; then
-            echo "| 🔍 SEO | ⚠️ Warning | $seo_score/100 |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$seo_status" == "failed" ]; then
-            echo "| 🔍 SEO | ❌ Failed | $seo_score/100 |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| 🔍 SEO | ⏭️ Skipped | - |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          # LLM Cost
-          llm_cost="${{ steps.llm.outputs.cost || '0' }}"
-          echo "| 💰 LLM Cost | 📊 \$$llm_cost/mo | - |" >> $GITHUB_STEP_SUMMARY
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "🐟 *Powered by [CoFounder](https://cofounder.dev)*" >> $GITHUB_STEP_SUMMARY
-
-          # Determine overall status
-          overall="passed"
-          if [ "${{ steps.security.outputs.status }}" == "critical" ]; then
-            overall="failed"
-          fi
-          echo "overall=$overall" >> $GITHUB_OUTPUT
-
-      # Comment on PR
-      - name: 💬 Comment on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const secStatus = '${{ steps.security.outputs.status }}' || 'skipped';
-            const secScore = '${{ steps.security.outputs.score }}' || 'N/A';
-            const seoStatus = '${{ steps.seo.outputs.status }}' || 'skipped';
-            const seoScore = '${{ steps.seo.outputs.score }}' || 'N/A';
-            const llmCost = '${{ steps.llm.outputs.cost }}' || '0';
-
-            const getEmoji = (status) => {
-              switch(status) {
-                case 'passed': return '✅';
-                case 'warning': return '⚠️';
-                case 'critical':
-                case 'failed': return '❌';
-                default: return '⏭️';
-              }
-            };
-
-            const body = `## 🐟 CoFounder Quality Gate Results
-
-            | Check | Status | Score |
-            |-------|--------|-------|
-            | 🔒 Security | ${getEmoji(secStatus)} ${secStatus} | ${secScore}/100 |
-            | 🔍 SEO | ${getEmoji(seoStatus)} ${seoStatus} | ${seoScore}/100 |
-            | 💰 LLM Cost | 📊 Estimated | $${llmCost}/month |
-
-            ${secStatus === 'critical' ? '### ⚠️ Security issues must be fixed before merging!' : ''}
-
-            ---
-            🐟 *Powered by [CoFounder](https://cofounder.dev)*`;
-
-            // Find existing comment
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-            });
-
-            const existingComment = comments.find(c => c.body.includes('CoFounder Quality Gate'));
-
-            if (existingComment) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existingComment.id,
-                body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body,
-              });
-            }
-
-      # Fail if critical issues
-      - name: Check Result
-        if: steps.summary.outputs.overall == 'failed'
-        run: |
-          echo "::error::CoFounder Quality Gate failed due to critical issues"
-          exit 1
+          {
+            echo '## CoFounder quality checks'
+            echo '| Check | Outcome |'
+            echo '|---|---|'
+            echo "| Dependency installation | $INSTALL |"
+            echo "| Guardrail and policy regression tests | $POLICY |"
+            echo "| Rendered metadata and sitemap | $METADATA |"
+            echo "| Cost estimator tests | $COST |"
+            echo
+            echo 'Monthly model spend is unmeasured. These checks use synthetic inputs and local builds. They do not establish a security rating, regulatory certification or search ranking.'
+          } >> "$GITHUB_STEP_SUMMARY"
