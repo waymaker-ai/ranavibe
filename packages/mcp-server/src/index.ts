@@ -12,6 +12,7 @@ import {
 import { createRequire } from 'node:module';
 import * as path from 'path';
 import * as fs from 'fs';
+import { checkWorkflow, workflowTool } from './workflow-tool.js';
 
 // Use the CommonJS Core build for compatibility with its Node dependencies.
 const requireFromServer = createRequire(import.meta.url);
@@ -1657,6 +1658,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
 
     // ---- Security Tools ----
+    workflowTool,
     {
       name: 'cofounder_scan_pii',
       description:
@@ -2225,6 +2227,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       // ================================================================
       // Security Tools
       // ================================================================
+
+      case workflowTool.name:
+        return checkWorkflow(args);
 
       case 'cofounder_scan_pii': {
         const {

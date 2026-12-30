@@ -1,0 +1,380 @@
+[
+  {
+    "title": "Weekly plan",
+    "task": "Group open commitments by due date.",
+    "check": "Check overdue items.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Inbox triage",
+    "task": "Label requests that need a reply.",
+    "check": "Review missed requests.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Meeting recap",
+    "task": "Extract decisions from approved notes.",
+    "check": "Verify each owner and date.",
+    "group": "Individuals"
+  },
+  {
+    "title": "File cleanup",
+    "task": "List duplicates and suggest file names.",
+    "check": "Keep deletion manual.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Calendar prep",
+    "task": "Build tomorrow’s agenda from accepted events.",
+    "check": "Check time zones.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Receipts",
+    "task": "List totals from receipts in an approved folder.",
+    "check": "Reconcile against originals.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Client prep",
+    "task": "Collect the last agreed scope before a call.",
+    "check": "Check the latest version.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Renewals",
+    "task": "Flag subscriptions approaching renewal.",
+    "check": "Decide what to keep.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Personal library",
+    "task": "Index notes by source, topic and date.",
+    "check": "Check access before reuse.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Weekly review",
+    "task": "Compare planned work with completed work.",
+    "check": "Choose one change.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Friction diary",
+    "task": "Group jobs you postponed three times.",
+    "check": "Test a simpler first step.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Proof library",
+    "task": "Pair portfolio claims with approved examples.",
+    "check": "Remove unsupported claims.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Practice partner",
+    "task": "Turn a hard question into a rehearsal.",
+    "check": "Score the answer yourself.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Offer discovery",
+    "task": "Cluster repeat requests for unpaid help.",
+    "check": "Ask one buyer about value.",
+    "group": "Individuals"
+  },
+  {
+    "title": "Time experiment",
+    "task": "Compare focus blocks with finished work.",
+    "check": "Keep only aggregate notes.",
+    "group": "Individuals"
+  },
+  {
+    "title": "New inquiries",
+    "task": "Turn each form entry into an assigned task.",
+    "check": "Count orphaned inquiries.",
+    "group": "Small business"
+  },
+  {
+    "title": "Open estimates",
+    "task": "List quotes past their follow-up date.",
+    "check": "Check latest contact wishes.",
+    "group": "Small business"
+  },
+  {
+    "title": "Booking prep",
+    "task": "Flag missing location, date or service type.",
+    "check": "Confirm availability by hand.",
+    "group": "Small business"
+  },
+  {
+    "title": "Order review",
+    "task": "Compare order details with intake fields.",
+    "check": "Hold mismatches.",
+    "group": "Small business"
+  },
+  {
+    "title": "Job handoff",
+    "task": "Build a checklist from an accepted scope.",
+    "check": "Confirm the final version.",
+    "group": "Small business"
+  },
+  {
+    "title": "Receivables",
+    "task": "List unmatched invoices and receipts.",
+    "check": "Accountant verifies totals.",
+    "group": "Small business"
+  },
+  {
+    "title": "Replenishment",
+    "task": "Flag stock below an agreed level.",
+    "check": "Owner authorizes purchases.",
+    "group": "Small business"
+  },
+  {
+    "title": "Customer care",
+    "task": "Prepare replies from current policies.",
+    "check": "Escalate edge cases.",
+    "group": "Small business"
+  },
+  {
+    "title": "Staff training",
+    "task": "Turn approved procedures into practice cases.",
+    "check": "Supervisor checks answers.",
+    "group": "Small business"
+  },
+  {
+    "title": "Daily exceptions",
+    "task": "Show forms with no matching inbox task.",
+    "check": "Reconcile missing cases.",
+    "group": "Small business"
+  },
+  {
+    "title": "Lost quote study",
+    "task": "Group stated reasons a buyer passed.",
+    "check": "Keep unknowns separate.",
+    "group": "Small business"
+  },
+  {
+    "title": "Rain plan",
+    "task": "Flag outdoor bookings for a backup review.",
+    "check": "Confirm with organizer.",
+    "group": "Small business"
+  },
+  {
+    "title": "Margin warning",
+    "task": "Compare requested extras to quoted scope.",
+    "check": "Owner prices any change.",
+    "group": "Small business"
+  },
+  {
+    "title": "Content calendar",
+    "task": "Turn recurring questions into article briefs.",
+    "check": "Strip personal details.",
+    "group": "Small business"
+  },
+  {
+    "title": "Referral timing",
+    "task": "Flag completed jobs with resolved issues.",
+    "check": "Check permission to ask.",
+    "group": "Small business"
+  },
+  {
+    "title": "Sales to delivery",
+    "task": "Compare signed scope with kickoff tasks.",
+    "check": "Review missing commitments.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Support routing",
+    "task": "Suggest queues and flag urgent exceptions.",
+    "check": "Check time to assigned owner.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Order matching",
+    "task": "Match purchase, receipt and invoice IDs.",
+    "check": "Finance resolves variances.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Access review",
+    "task": "List stale memberships and service accounts.",
+    "check": "Owners revoke through IT.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Staff onboarding",
+    "task": "Create role-specific onboarding checklists.",
+    "check": "IT controls actual access.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Vendor renewal",
+    "task": "Flag expiring terms and missing reviews.",
+    "check": "Procurement decides.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Data quality",
+    "task": "Detect duplicate or contradictory records.",
+    "check": "Data steward confirms merges.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Service levels",
+    "task": "List open cases near an agreed deadline.",
+    "check": "Manager assigns coverage.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Change control",
+    "task": "Draft release notes from approved changes.",
+    "check": "Release lead signs off.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Knowledge health",
+    "task": "Flag stale procedures used by active flows.",
+    "check": "Owner retests before use.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Process drift",
+    "task": "Compare sites’ steps for the same job.",
+    "check": "Explain valid exceptions.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Demand forecast",
+    "task": "Flag possible staffing gaps by queue.",
+    "check": "Review aggregate trends.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Dependency map",
+    "task": "List workflows relying on a retiring tool.",
+    "check": "Verify replacement owners.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Policy simulator",
+    "task": "Replay new rules on fictional cases.",
+    "check": "Record changed decisions.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Reuse exchange",
+    "task": "Match a new request to another team’s build.",
+    "check": "Copy logic only, re-scope data.",
+    "group": "Growing teams"
+  },
+  {
+    "title": "Venue readiness",
+    "task": "Check access hours, ceiling rules and load-in window before an estimate.",
+    "check": "Planner checks restrictions before promising a setup.",
+    "group": "Event services"
+  },
+  {
+    "title": "Weather fallback",
+    "task": "Flag outdoor jobs lacking a backup site at the agreed cutoff.",
+    "check": "Coordinator verifies the latest weather and host decision.",
+    "group": "Event services"
+  },
+  {
+    "title": "Estimate completeness",
+    "task": "List inquiries missing dimensions, ZIP or access details.",
+    "check": "Estimator verifies scope and travel boundary before pricing.",
+    "group": "Home services"
+  },
+  {
+    "title": "Return visit prevention",
+    "task": "Compare field notes with the parts list before dispatch.",
+    "check": "Technician confirms availability and safety.",
+    "group": "Home services"
+  },
+  {
+    "title": "Scope change review",
+    "task": "Compare a new request with approved deliverables and remaining hours.",
+    "check": "Lead approves changes and terms.",
+    "group": "Consulting"
+  },
+  {
+    "title": "Unbilled work check",
+    "task": "Match approved time to billing lines and group unresolved items.",
+    "check": "Finance verifies rates, written scope and corrections.",
+    "group": "Consulting"
+  },
+  {
+    "title": "Missing practice evidence",
+    "task": "Identify incomplete exercises against a checklist.",
+    "check": "Instructor checks accommodations and retains grading authority.",
+    "group": "Education"
+  },
+  {
+    "title": "Lesson repair",
+    "task": "Cluster de-identified questions against the lesson they concern.",
+    "check": "Instructor verifies the misconception before changing content.",
+    "group": "Education"
+  },
+  {
+    "title": "Campaign approval queue",
+    "task": "Prepare a private checklist of creative rights, links and approved claims.",
+    "check": "Brand owner checks rights and disclosure before publication.",
+    "group": "Marketing"
+  },
+  {
+    "title": "Promise drift",
+    "task": "Compare an ad with its landing page and checkout terms.",
+    "check": "Owner confirms any changed offer before relaunch.",
+    "group": "Marketing"
+  },
+  {
+    "title": "Order exception queue",
+    "task": "Match paid orders to fulfillment records by order ID.",
+    "check": "Operations verifies substitutions, cancellations and refunds.",
+    "group": "Retail"
+  },
+  {
+    "title": "Bundle opportunity",
+    "task": "Cluster anonymous basket combinations and returns.",
+    "check": "Buyer reviews margin and availability before a test.",
+    "group": "Retail"
+  },
+  {
+    "title": "Maintenance routing",
+    "task": "Match a service request to an approved coverage list.",
+    "check": "Escalate urgent issues to a person immediately.",
+    "group": "Property services"
+  },
+  {
+    "title": "Turnover readiness",
+    "task": "Compare inspection status, key return and occupancy dates.",
+    "check": "Manager confirms access and release.",
+    "group": "Property services"
+  },
+  {
+    "title": "Release checklist",
+    "task": "Prepare a change summary with test and rollback references.",
+    "check": "Maintainer approves each production change.",
+    "group": "Software"
+  },
+  {
+    "title": "Regression lesson",
+    "task": "Turn an approved incident summary into a fictional test.",
+    "check": "Engineer reproduces the expected behavior in isolation.",
+    "group": "Software"
+  },
+  {
+    "title": "Rights inventory",
+    "task": "Index reusable assets by channel and license end date.",
+    "check": "Creator checks the current license before each use.",
+    "group": "Creative studio"
+  },
+  {
+    "title": "Revision boundary",
+    "task": "Compare the brief with new feedback and included revision rounds.",
+    "check": "Producer decides what requires a change order.",
+    "group": "Creative studio"
+  }
+]

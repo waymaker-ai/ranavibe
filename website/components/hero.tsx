@@ -30,8 +30,8 @@ export function Hero() {
             customer gets involved.
           </p>
           <div className="cf-buttons">
-            <Link href="/playground" className="btn-primary">
-              Try the playground <ArrowRight size={18} />
+            <Link href="/assessment" className="btn-primary">
+              Assess my workflow <ArrowRight size={18} />
             </Link>
             <Link href="/checklist" className="btn-secondary">
               Build a launch checklist

@@ -1,7 +1,7 @@
 /* Optional, page-view-only analytics. No form data, query strings or saved work. */
 (() => {
   'use strict';
-  const config = {"repo":"waymaker-ai/ranavibe","folder":"website/public","id":"G-B6571FFVR6","hosts":["cofounder.cx","www.cofounder.cx"],"name":"CoFounder","privacy":"/privacy","exclude":["^/(?:dashboard|playground|account|admin|login|auth|api)(?:/|$)"]};
+  const config = {"repo":"waymaker-ai/ranavibe","folder":"website/public","id":"G-B6571FFVR6","hosts":["cofounder.cx","www.cofounder.cx"],"name":"CoFounder","privacy":"/privacy","exclude":["^/(?:dashboard|playground|assessment|account|admin|login|auth|api)(?:/|$)"]};
   if (!config.hosts.includes(location.hostname)) return;
   const key = 'optional-analytics-v1';
   let choice = '';
