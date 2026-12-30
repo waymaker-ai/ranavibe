@@ -1,0 +1,64 @@
+.wr-panel {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.wr-panel > label {
+  margin: 18px 0;
+  max-width: 520px;
+}
+.wr-panel .wr-title,
+.wr-panel .wr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wr-title h3,
+.wr-row > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.wr-ledger,
+.wr-ledger form {
+  scroll-margin-top: 14px;
+}
+.wr-ledger:focus {
+  outline: 0;
+}
+.wr-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.wr-totals > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 14px;
+}
+.wr-totals dt {
+  font-size: 0.86rem;
+  color: var(--text);
+}
+.wr-totals dd {
+  font-size: clamp(1.1rem, 2.2vw, 1.9rem);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+.wr-row {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.wr-ledger .wr-row p {
+  margin-top: 5px;
+}
+@media (max-width: 780px) {
+  .wr-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

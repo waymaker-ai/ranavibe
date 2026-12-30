@@ -40,17 +40,25 @@ const initial = template(example);
 type TextKey = {
   [K in keyof Plan]: Plan[K] extends string ? K : never;
 }[keyof Plan];
-export function Workspace() {
-  const [plan, setPlan] = useState<Plan>(initial);
+type Binding = {
+  plan: Plan;
+  entries: Entry[];
+  commit: (plan: Plan, entries: Entry[]) => void;
+};
+export function Workspace({ binding }: { binding?: Binding } = {}) {
+  const [plan, setPlan] = useState<Plan>(binding?.plan ?? initial);
   const [step, setStep] = useState(0);
-  const [version, versionTo] = useState(1);
+  const [version, versionTo] = useState(
+    () =>
+      1 + (binding?.entries ?? []).reduce((v, e) => Math.max(v, e.version), 0)
+  );
   const [group, filter] = useState('');
   const [choice, pick] = useState(example.title);
   const [source, write] = useState('');
   const [suggestions, propose] = useState<ReturnType<typeof suggest> | null>(
     null
   );
-  const [entries, log] = useState<Entry[]>([]);
+  const [entries, log] = useState<Entry[]>(binding?.entries ?? []);
   const [loaded, setLoaded] = useState<Plan[]>([]);
   const [notice, tell] = useState('');
   const [changed, mark] = useState(false);
@@ -89,13 +97,19 @@ export function Workspace() {
         'fallback',
         'workflow',
         'agent',
+        'title',
+        'reviewer',
+        'threshold',
+        'allowDraft',
       ].includes(k)
     );
-    setPlan((prev) => ({
-      ...prev,
+    const next = {
+      ...plan,
       ...patch,
       ...(resetChecks ? { attested: [false, false, false, false] } : {}),
-    }));
+    };
+    setPlan(next);
+    binding?.commit(next, entries);
     if (!cosmetic) {
       if (frozen) {
         versionTo((v) => v + 1);
@@ -137,10 +151,12 @@ export function Workspace() {
     };
   }
   function record(subject: string, outcome: string, note: string) {
-    log((prev) => [
+    const journal = [
       { subject, outcome, note, date: new Date().toISOString(), version },
-      ...prev,
-    ]);
+      ...entries,
+    ];
+    log(journal);
+    binding?.commit(plan, journal);
     setFrozen(true);
     mark(true);
   }
@@ -290,37 +306,41 @@ export function Workspace() {
   return (
     <>
       <div className="gro-tools">
-        <button onClick={() => importRef.current?.click()}>
-          <FolderOpen size={17} />
-          Open project
-        </button>
-        <input
-          className="hidden"
-          ref={importRef}
-          type="file"
-          accept=".json"
-          aria-label="Import JSON project"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) void openFile(file);
-          }}
-        />
-        <button
-          onClick={() => {
-            download('CoFounder-project.json', { format, plan, entries });
-            tell(
-              'Project download requested. Keep the file private. Reconfirm the safeguards when you reopen it.'
-            );
-          }}
-        >
-          <Download size={17} />
-          Save project
-        </button>
-        <button onClick={() => load(emptyPlan())}>
-          <RotateCcw size={16} />
-          Start blank
-        </button>
+        {!binding && (
+          <>
+            <button onClick={() => importRef.current?.click()}>
+              <FolderOpen size={17} />
+              Open project
+            </button>
+            <input
+              className="hidden"
+              ref={importRef}
+              type="file"
+              accept=".json"
+              aria-label="Import JSON project"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void openFile(file);
+              }}
+            />
+            <button
+              onClick={() => {
+                download('CoFounder-project.json', { format, plan, entries });
+                tell(
+                  'Project download requested. Keep the file private. Reconfirm the safeguards when you reopen it.'
+                );
+              }}
+            >
+              <Download size={17} />
+              Save project
+            </button>
+            <button onClick={() => load(emptyPlan())}>
+              <RotateCcw size={16} />
+              Start blank
+            </button>
+          </>
+        )}
         <button
           className="gro-pause"
           aria-pressed={plan.paused}
@@ -330,11 +350,18 @@ export function Workspace() {
           {plan.paused ? 'Resume simulation' : 'Pause simulation'}
         </button>
       </div>
-      <p className="gro-fine gro-local">
-        Use fictional or de-identified details. Work stays in this tab. Save a
-        private JSON file before leaving. You can also open a Waymaker Planner
-        or Quote Handoff export.
-      </p>
+      {binding ? (
+        <p className="gro-fine gro-local">
+          Changes stay in this client’s workspace. Save your workspace before
+          leaving.
+        </p>
+      ) : (
+        <p className="gro-fine gro-local">
+          Use fictional or de-identified details. Work stays in this tab. Save a
+          private JSON file before leaving. You can also open a Waymaker Planner
+          or Quote Handoff export.
+        </p>
+      )}
       <nav ref={navigation} aria-label="Assessment steps" className="gro-steps">
         {sections.map((s, i) => (
           <button
@@ -377,51 +404,56 @@ export function Workspace() {
               </section>
             )}
             <section className="gro-box">
-              <h2>Choose a starting point</h2>
-              <p>
-                Explore {ideas.length} automation ideas, or bring your own
-                standard operating procedure (SOP).
-              </p>
-              <div className="gro-fields">
-                <label>
-                  Team or industry
-                  <select
-                    value={group}
-                    onChange={(e) => {
-                      filter(e.target.value);
-                      pick('');
-                    }}
-                  >
-                    <option value="">All groups</option>
-                    {groups.map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Automation idea
-                  <select
-                    value={choice}
-                    onChange={(e) => {
-                      const example = ideas.find(
-                        (a) => a.title === e.target.value
-                      );
-                      if (example) {
-                        const keep = group;
-                        load(template(example));
-                        filter(keep);
-                      }
-                    }}
-                  >
-                    <option value="">Choose a task</option>
-                    {subset.map((i) => (
-                      <option key={i.title} value={i.title}>
-                        {i.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              {!binding && (
+                <>
+                  <h2>Choose a starting point</h2>
+                  <p>
+                    Explore {ideas.length} automation ideas, or bring your own
+                    standard operating procedure (SOP).
+                  </p>
+                  <div className="gro-fields">
+                    <label>
+                      Team or industry
+                      <select
+                        value={group}
+                        onChange={(e) => {
+                          filter(e.target.value);
+                          pick('');
+                        }}
+                      >
+                        <option value="">All groups</option>
+                        {groups.map((g) => (
+                          <option key={g}>{g}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Automation idea
+                      <select
+                        value={choice}
+                        onChange={(e) => {
+                          const example = ideas.find(
+                            (a) => a.title === e.target.value
+                          );
+                          if (example) {
+                            const keep = group;
+                            load(template(example));
+                            filter(keep);
+                          }
+                        }}
+                      >
+                        <option value="">Choose a task</option>
+                        {subset.map((i) => (
+                          <option key={i.title} value={i.title}>
+                            {i.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </>
+              )}
+              {binding && <h2>Use an existing procedure</h2>}
               <details className="gro-details">
                 <summary>
                   <FileText size={18} />
@@ -484,13 +516,21 @@ export function Workspace() {
                       defaults. Drafts will require review.
                     </p>
                     <p>
-                      This starts a new draft and replaces this form. Only
-                      selected fields go into your project file. Review them
-                      before sharing.
+                      This replaces the procedure fields with a paused draft.
+                      Only selected fields go into your project file. Review
+                      them before sharing.
                     </p>
                     <button
                       className="btn-primary"
                       onClick={() => {
+                        if (binding) {
+                          edit({ ...suggestions, paused: true });
+                          propose(null);
+                          tell(
+                            'Procedure suggestions applied. Review your backup and reconfirm the safeguards.'
+                          );
+                          return;
+                        }
                         load({
                           ...emptyPlan(),
                           ...suggestions,
@@ -812,13 +852,17 @@ export function Workspace() {
           <section className="gro-box gro-noprint">
             <h2>Prepare the handoff</h2>
             <p>
-              Use optional labels for a client copy. Review everything below
-              before printing or sharing.
+              {binding
+                ? 'Set client labels under Clients.'
+                : 'Use optional labels for a client copy.'}{' '}
+              Review everything below before printing or sharing.
             </p>
-            <div className="gro-fields">
-              {field('brand', 'Prepared by', 'Your consultancy')}
-              {field('client', 'Prepared for', 'Client or team alias')}
-            </div>
+            {!binding && (
+              <div className="gro-fields">
+                {field('brand', 'Prepared by', 'Your consultancy')}
+                {field('client', 'Prepared for', 'Client or team alias')}
+              </div>
+            )}
             <div className="gro-tools">
               <button className="btn-primary" onClick={() => window.print()}>
                 <Printer size={17} />

@@ -50,7 +50,7 @@ jobs:
         if: github.event.inputs.security != 'false'
         run: |
           pnpm exec vitest run packages/guard/src packages/mcp-server/tests/workflow.test.ts packages/compliance/src/__tests__/compliance.test.ts packages/policies/src
-          node --test website/tests/assessment.mjs
+          node --test website/tests/*.mjs
 
       - name: Verify cost calculations with fictional rates
         id: llm

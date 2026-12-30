@@ -51,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/docs/tutorials',
     '/docs/workflows',
     '/examples',
+    '/governance',
     '/playground',
     '/pricing',
     '/privacy',

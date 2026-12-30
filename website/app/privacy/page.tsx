@@ -34,11 +34,11 @@ export default function PrivacyPage() {
                   measures public page visits and may set first-party analytics
                   cookies. We do not send query strings, fragments, form
                   answers, code, or saved work. Dashboard, playground,
-                  assessment, account and authentication routes are excluded.
-                  Automatic interaction tracking, Google signals and advertising
-                  personalization are disabled. Use Analytics settings to
-                  decline or withdraw consent. Google receives ordinary
-                  connection information when analytics is enabled.
+                  assessment, governance, account and authentication routes are
+                  excluded. Automatic interaction tracking, Google signals and
+                  advertising personalization are disabled. Use Analytics
+                  settings to decline or withdraw consent. Google receives
+                  ordinary connection information when analytics is enabled.
                 </p>
               </div>
               <div>
@@ -51,7 +51,15 @@ export default function PrivacyPage() {
                   draft. Saved project files and printed reports can include the
                   text you entered and evidence references. Use de-identified
                   examples and store exports privately. The MCP sample contains
-                  only structured simulator fields.
+                  only structured simulator fields. The governance workspace
+                  also runs in the browser. Its private backup can include
+                  multiple clients and their notes. Calendar downloads include
+                  the selected client alias and review owner. The standalone
+                  client assessment includes that client’s workflow details,
+                  estimates and recovery summary. Review downloaded files before
+                  sharing. These unencrypted exports do not grant access to
+                  Waymaker. Live activity and tool restrictions are managed
+                  separately inside the signed-in Waymaker account.
                 </p>
               </div>
               <div>

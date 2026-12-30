@@ -33,8 +33,8 @@ export function Hero() {
             <Link href="/assessment" className="btn-primary">
               Assess my workflow <ArrowRight size={18} />
             </Link>
-            <Link href="/checklist" className="btn-secondary">
-              Build a launch checklist
+            <Link href="/governance" className="btn-secondary">
+              Compare automations
             </Link>
           </div>
           <p className="cf-note">Free to try · No account or API key needed</p>
